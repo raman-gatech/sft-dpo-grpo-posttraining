@@ -1,0 +1,27 @@
+{
+  "model": "runs/gemma-e2b/sft-kodcode/final",
+  "data": "kodcode",
+  "n": 500,
+  "accuracy": 0.496,
+  "verdicts": {
+    "passed": 248,
+    "wrong answer": 213,
+    "runtime error": 27,
+    "syntax error": 10,
+    "timeout": 2
+  },
+  "accuracy_by_difficulty": {
+    "easy": {
+      "n": 338,
+      "accuracy": 0.5650887573964497
+    },
+    "hard": {
+      "n": 71,
+      "accuracy": 0.29577464788732394
+    },
+    "medium": {
+      "n": 91,
+      "accuracy": 0.3956043956043956
+    }
+  }
+}

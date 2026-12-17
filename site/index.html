@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Comparing SFT, DPO, and GRPO for Coding &amp; Mathematics</title>
+  <meta name="description" content="Controlled post-training comparison of LoRA SFT, offline DPO, and online GRPO across SmolLM2-1.7B, Gemma 4 E2B, and Gemma 4 E4B on Big-Math and KodCode.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="#top">SFT vs. DPO vs. GRPO</a>
+      <nav class="nav-links" aria-label="Section navigation">
+        <a href="#results">Results</a>
+        <a href="#ablations">Ablations</a>
+        <a href="#hypotheses">Hypotheses</a>
+        <a href="#figures">Figures</a>
+        <a href="#failures">Failure Analysis</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <span class="eyebrow">LLM Post-Training Study · Georgia Tech CS 7643</span>
+        <h1>Comparing SFT, DPO, and GRPO for Coding and Mathematics</h1>
+        <p class="hero-lead">
+          A controlled evaluation of Supervised Fine-Tuning (SFT), offline Direct Preference
+          Optimization (DPO), and online Group Relative Policy Optimization (GRPO) on small open
+          models (SmolLM2-1.7B, Gemma 4 E2B, Gemma 4 E4B). All Stage-2 runs start from the same
+          merged LoRA SFT checkpoint, train on the same 3,000 prompts, and score on 500 held-out
+          problems per domain via deterministic verifiers.
+        </p>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/raman-gatech/sft-dpo-grpo-posttraining" target="_blank" rel="noopener">View Source on GitHub</a>
+          <a class="btn" href="https://github.com/raman-gatech/sft-dpo-grpo-posttraining/blob/main/RESULTS.md" target="_blank" rel="noopener">Full Results Ledger</a>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-value">+6 to +17 pts</div>
+            <div class="kpi-label">LoRA SFT Gain Over Base</div>
+            <div class="kpi-note">+6.0–7.8 pts on math2 · +13.7–16.7 pts on kodcode</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value">&minus;1.0 to +2.7</div>
+            <div class="kpi-label">Post-SFT DPO / GRPO Shift</div>
+            <div class="kpi-note">GRPO leads 4/6 setups; top gain +2.7 pts (SmolLM2 code)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value">8.4–9.8 pts</div>
+            <div class="kpi-label">Domain vs. Method Gap</div>
+            <div class="kpi-note">Training domain vastly outweighs post-SFT algorithm (&le;1.5 pts)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value">42.7–54.1%</div>
+            <div class="kpi-label">Active GRPO Signal Groups</div>
+            <div class="kpi-note">Lifted from &le;10% on dropped competition datasets</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="section">
+      <div class="container">
+        <h2>Main Results (500 Held-Out Problems / Domain)</h2>
+        <p class="section-intro">
+          Every model uses rank-64 LoRA (&alpha;=128, bf16) and greedy decoding (768 max tokens for
+          math via <code>math-verify</code>, 512 for code via sandboxed <code>pytest</code> with
+          20s / 2 GB limits). Bold values indicate the highest score per model–domain row.
+        </p>
+
+        <div tabindex="0" role="region" aria-labelledby="cap-main" class="table-wrapper">
+          <table>
+            <caption id="cap-main">24-Cell Controlled Evaluation: Base vs. LoRA SFT vs. LoRA DPO vs. LoRA GRPO (3k)</caption>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Domain</th>
+                <th class="num">Base</th>
+                <th class="num">LoRA SFT</th>
+                <th class="num">LoRA DPO</th>
+                <th class="num">LoRA GRPO</th>
+                <th class="num">DPO &minus; SFT</th>
+                <th class="num">GRPO &minus; SFT</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>SmolLM2-1.7B</th>
+                <td data-label="Domain"><code>math2</code></td>
+                <td class="num" data-label="Base">17.0%</td>
+                <td class="num" data-label="LoRA SFT">24.8%</td>
+                <td class="num" data-label="LoRA DPO"><strong>26.0%</strong></td>
+                <td class="num" data-label="LoRA GRPO">24.0%</td>
+                <td class="num" data-label="DPO - SFT">+1.2</td>
+                <td class="num" data-label="GRPO - SFT">&minus;0.8</td>
+              </tr>
+              <tr>
+                <th>Gemma 4 E2B</th>
+                <td data-label="Domain"><code>math2</code></td>
+                <td class="num" data-label="Base">19.8%</td>
+                <td class="num" data-label="LoRA SFT">25.8%</td>
+                <td class="num" data-label="LoRA DPO">24.8%</td>
+                <td class="num" data-label="LoRA GRPO"><strong>26.2%</strong></td>
+                <td class="num" data-label="DPO - SFT">&minus;1.0</td>
+                <td class="num" data-label="GRPO - SFT">+0.4</td>
+              </tr>
+              <tr>
+                <th>Gemma 4 E4B</th>
+                <td data-label="Domain"><code>math2</code></td>
+                <td class="num" data-label="Base">40.4%</td>
+                <td class="num" data-label="LoRA SFT">46.8%</td>
+                <td class="num" data-label="LoRA DPO">46.8%</td>
+                <td class="num" data-label="LoRA GRPO"><strong>47.4%</strong></td>
+                <td class="num" data-label="DPO - SFT">0.0</td>
+                <td class="num" data-label="GRPO - SFT">+0.6</td>
+              </tr>
+              <tr>
+                <th>SmolLM2-1.7B</th>
+                <td data-label="Domain"><code>kodcode</code></td>
+                <td class="num" data-label="Base">27.6%</td>
+                <td class="num" data-label="LoRA SFT">44.3%</td>
+                <td class="num" data-label="LoRA DPO">44.1%</td>
+                <td class="num" data-label="LoRA GRPO"><strong>47.0%</strong></td>
+                <td class="num" data-label="DPO - SFT">&minus;0.2</td>
+                <td class="num" data-label="GRPO - SFT"><strong>+2.7</strong></td>
+              </tr>
+              <tr>
+                <th>Gemma 4 E2B</th>
+                <td data-label="Domain"><code>kodcode</code></td>
+                <td class="num" data-label="Base">34.5%</td>
+                <td class="num" data-label="LoRA SFT">49.6%</td>
+                <td class="num" data-label="LoRA DPO">49.1%</td>
+                <td class="num" data-label="LoRA GRPO"><strong>50.2%</strong></td>
+                <td class="num" data-label="DPO - SFT">&minus;0.5</td>
+                <td class="num" data-label="GRPO - SFT">+0.6</td>
+              </tr>
+              <tr>
+                <th>Gemma 4 E4B</th>
+                <td data-label="Domain"><code>kodcode</code></td>
+                <td class="num" data-label="Base">48.2%</td>
+                <td class="num" data-label="LoRA SFT">61.9%</td>
+                <td class="num" data-label="LoRA DPO"><strong>63.4%</strong></td>
+                <td class="num" data-label="LoRA GRPO">63.0%</td>
+                <td class="num" data-label="DPO - SFT">+1.5</td>
+                <td class="num" data-label="GRPO - SFT">+1.1</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="ablations" class="section">
+      <div class="container">
+        <h2>GRPO &amp; DPO Ablations</h2>
+        <p class="section-intro">
+          Both Stage-2 methods proved sensitive to learning rate and rollout budget. Scaling GRPO
+          from 6-hour runs (<code>gen_bs=8</code>, code LR <code>1e-5</code>) to 3,000-problem runs
+          (<code>gen_bs=64</code>, code LR <code>3e-6</code>) lifted KodCode pass@1 by +2.2% to
+          +3.2% across every model. In DPO, raising LR from <code>3e-6</code> to <code>2e-5</code>
+          helped SmolLM2 (+2.0/+2.1 pts) but degraded Gemma by 0.8 to 8.3 pts.
+        </p>
+
+        <div tabindex="0" role="region" aria-labelledby="cap-grpo" class="table-wrapper">
+          <table>
+            <caption id="cap-grpo">GRPO Ablation: 6-Hour Runs (gen_bs=8) vs. 3,000-Problem Runs (gen_bs=64)</caption>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Domain</th>
+                <th class="num">6h Problems</th>
+                <th class="num">6h Signal %</th>
+                <th class="num">6h Acc.</th>
+                <th class="num">3k Problems</th>
+                <th class="num">3k Acc.</th>
+                <th class="num">&Delta; (3k &minus; 6h)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>SmolLM2-1.7B</th>
+                <td data-label="Domain"><code>math2</code></td>
+                <td class="num" data-label="6h Problems">1,336</td>
+                <td class="num" data-label="6h Signal %">46.0%</td>
+                <td class="num" data-label="6h Acc."><strong>25.8%</strong></td>
+                <td class="num" data-label="3k Problems">3,000</td>
+                <td class="num" data-label="3k Acc.">24.0%</td>
+                <td class="num" data-label="Delta">&minus;1.8</td>
+              </tr>
+              <tr>
+                <th>Gemma 4 E2B</th>
+                <td data-label="Domain"><code>math2</code></td>
+                <td class="num" data-label="6h Problems">728</td>
+                <td class="num" data-label="6h Signal %">48.8%</td>
+                <td class="num" data-label="6h Acc."><strong>27.6%</strong></td>
+                <td class="num" data-label="3k Problems">3,000</td>
+                <td class="num" data-label="3k Acc.">26.2%</td>
+                <td class="num" data-label="Delta">&minus;1.4</td>
+              </tr>
+              <tr>
+                <th>Gemma 4 E4B</th>
+                <td data-label="Domain"><code>math2</code></td>
+                <td class="num" data-label="6h Problems">604</td>
+                <td class="num" data-label="6h Signal %">54.1%</td>
+                <td class="num" data-label="6h Acc.">46.4%</td>
+                <td class="num" data-label="3k Problems">3,000</td>
+                <td class="num" data-label="3k Acc."><strong>47.4%</strong></td>
+                <td class="num" data-label="Delta">+1.0</td>
+              </tr>
+              <tr>
+                <th>SmolLM2-1.7B</th>
+                <td data-label="Domain"><code>kodcode</code></td>
+                <td class="num" data-label="6h Problems">2,236</td>
+                <td class="num" data-label="6h Signal %">44.5%</td>
+                <td class="num" data-label="6h Acc.">44.8%</td>
+                <td class="num" data-label="3k Problems">3,000</td>
+                <td class="num" data-label="3k Acc."><strong>47.0%</strong></td>
+                <td class="num" data-label="Delta"><strong>+2.2</strong></td>
+              </tr>
+              <tr>
+                <th>Gemma 4 E2B</th>
+                <td data-label="Domain"><code>kodcode</code></td>
+                <td class="num" data-label="6h Problems">1,220</td>
+                <td class="num" data-label="6h Signal %">44.3%</td>
+                <td class="num" data-label="6h Acc.">47.0%</td>
+                <td class="num" data-label="3k Problems">3,000</td>
+                <td class="num" data-label="3k Acc."><strong>50.2%</strong></td>
+                <td class="num" data-label="Delta"><strong>+3.2</strong></td>
+              </tr>
+              <tr>
+                <th>Gemma 4 E4B</th>
+                <td data-label="Domain"><code>kodcode</code></td>
+                <td class="num" data-label="6h Problems">976</td>
+                <td class="num" data-label="6h Signal %">42.7%</td>
+                <td class="num" data-label="6h Acc.">60.2%</td>
+                <td class="num" data-label="3k Problems">3,000</td>
+                <td class="num" data-label="3k Acc."><strong>63.0%</strong></td>
+                <td class="num" data-label="Delta"><strong>+2.8</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="hypotheses" class="section">
+      <div class="container">
+        <h2>Hypothesis Evaluation (H1–H3)</h2>
+        <div class="card-grid">
+          <article class="card">
+            <span class="badge badge-bad">H1 · Refuted</span>
+            <h3>Training Method</h3>
+            <p>
+              Predicted DPO and GRPO would beat SFT on math and GRPO would beat DPO on code.
+              Neither moved math meaningfully (&minus;1.0 to +1.2 pts), and GRPO beat DPO clearly
+              only on SmolLM2 code (+2.9 pts), trailing slightly on E4B (&minus;0.4).
+            </p>
+          </article>
+          <article class="card">
+            <span class="badge badge-ok">H2 · Confirmed</span>
+            <h3>Domain vs. Method</h3>
+            <p>
+              Averaged across models, gains over base were 6.7–6.8 pts on math vs. 15.2–16.6 pts on
+              code. The domain gap (8.4–9.8 pts) dwarfed the within-domain method gap (&le;1.5 pts).
+            </p>
+          </article>
+          <article class="card">
+            <span class="badge badge-bad">H3 · Refuted</span>
+            <h3>Model Size</h3>
+            <p>
+              Predicted larger models would gain more from GRPO. Instead, the smallest model
+              (SmolLM2-1.7B) saw the largest GRPO gain (+2.7 pts code), while E4B saw the largest
+              DPO gain (+1.5 pts code).
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="figures" class="section">
+      <div class="container">
+        <h2>Experimental Figures</h2>
+        <p class="section-intro">
+          Click any figure to inspect it at full resolution (press Esc or click outside to close).
+        </p>
+
+        <div class="figure-grid">
+          <figure class="figure-card">
+            <button type="button" class="figure-btn" data-src="assets/fig1_main_comparison.png" data-title="Main 4-Method Comparison" data-alt="Bar chart comparing Base, SFT, DPO, and GRPO across three models on math2 and kodcode">
+              <img src="assets/fig1_main_comparison.png" alt="Main 4-method comparison bar chart" loading="lazy">
+            </button>
+            <figcaption>
+              <strong>Main 4-Method Comparison</strong>
+              Test accuracy across Base, LoRA SFT, LoRA DPO, and LoRA GRPO on 500 held-out problems per domain.
+            </figcaption>
+          </figure>
+
+          <figure class="figure-card">
+            <button type="button" class="figure-btn" data-src="assets/fig2_pipeline.png" data-title="Unified Merge-Then-New-LoRA Pipeline" data-alt="Diagram of Stage 1 LoRA SFT merging into pi_SFT and branching into Stage 2A DPO and Stage 2B GRPO">
+              <img src="assets/fig2_pipeline.png" alt="Unified Merge-Then-New-LoRA pipeline diagram" loading="lazy">
+            </button>
+            <figcaption>
+              <strong>Unified Pipeline</strong>
+              Merge-Then-New-LoRA lets TRL toggle off the Stage-2 adapter to recover frozen &pi;<sub>ref</sub> with ~50% lower VRAM.
+            </figcaption>
+          </figure>
+
+          <figure class="figure-card">
+            <button type="button" class="figure-btn" data-src="assets/fig3_grpo_ablation.png" data-title="GRPO 6-Hour vs. 3,000-Problem Ablation" data-alt="Bar chart comparing SFT, 6-hour GRPO, and 3,000-problem GRPO on math2 and kodcode">
+              <img src="assets/fig3_grpo_ablation.png" alt="GRPO 6-hour vs 3k ablation chart" loading="lazy">
+            </button>
+            <figcaption>
+              <strong>GRPO Budget &amp; LR Ablation</strong>
+              3,000-problem runs with lower code LR beat SFT and 6-hour GRPO on every KodCode model (+2.2% to +3.2%).
+            </figcaption>
+          </figure>
+
+          <figure class="figure-card">
+            <button type="button" class="figure-btn" data-src="assets/fig4_failure_modes.png" data-title="Failure Modes, Difficulty Scaling &amp; Active Signal Groups" data-alt="Three-panel chart showing KodCode verdicts, GRPO accuracy by difficulty, and active GRPO signal groups">
+              <img src="assets/fig4_failure_modes.png" alt="Failure modes and active signal groups chart" loading="lazy">
+            </button>
+            <figcaption>
+              <strong>Failure Modes &amp; Signal Density</strong>
+              (a) Syntax errors fall to 0.8%–2.0%; (b) Hard pass@1 drops to 31.0%–43.7%; (c) Active GRPO groups reach 42.7%–54.1%.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="failures" class="section">
+      <div class="container">
+        <h2>Failure Analysis, Qualitative Examples &amp; Next Steps</h2>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Code &amp; Math Failure Patterns</h3>
+            <p>
+              <strong>Code:</strong> Syntax errors are 0.8%–2.0% and timeouts &le;0.6%; logical
+              <code>wrong answer</code> dominates (30.8% on E4B up to 47.1% on SmolLM2).
+            </p>
+            <p>
+              <strong>Math (1,500 pooled answers):</strong> SFT cuts no-answer failures
+              (309 &rarr; 72) and repetition loops (79 &rarr; 22), leaving wrong final answers
+              (906–919 across SFT/DPO/GRPO) as the core bottleneck.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Qualitative Examples</h3>
+            <p>
+              <strong>Arithmetic slip (Gemma 4 E4B SFT):</strong> Sets up the exact right sum of
+              120 + 315 + 230 + 145 + 97 milk cartons, then writes 807 instead of 907 (reward = 0).
+            </p>
+            <p>
+              <strong>Reasoning fix (SFT &rarr; GRPO):</strong> Asked "if y is 75% greater than x,
+              x is what % less than y?", SFT loses track (100%), while GRPO divides by y to get
+              75/175 &approx; 42.86%.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Limitations &amp; Next Steps</h3>
+            <p>
+              Bounded by 3,000-problem single-seed Stage-2 runs, rank-64 LoRA vs. full-parameter
+              RL, and binary 0/1 rewards with ~half of GRPO groups yielding zero gradient.
+            </p>
+            <p>
+              <strong>Next steps:</strong> Online prompt filtering to drop zero-variance groups,
+              fractional unit-test pass rewards on Hard code problems, and multi-seed evaluation.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      Georgia Tech CS 7643 · Rishikesh Donthula, Pranav Virupaksha, &amp; Ramanathan Swaminathan ·
+      <a href="https://github.com/raman-gatech/sft-dpo-grpo-posttraining" target="_blank" rel="noopener">GitHub</a> · MIT License
+    </div>
+  </footer>
+
+  <dialog id="figure-lightbox" class="lightbox" closedby="any" aria-labelledby="lightbox-title">
+    <div class="lightbox-bar">
+      <h3 id="lightbox-title" class="lightbox-title">Figure</h3>
+      <form method="dialog">
+        <button type="submit" class="lightbox-close">Close</button>
+      </form>
+    </div>
+    <div class="lightbox-body">
+      <img id="lightbox-img" src="" alt="">
+    </div>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

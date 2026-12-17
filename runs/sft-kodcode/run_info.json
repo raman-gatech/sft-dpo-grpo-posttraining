@@ -1,0 +1,32 @@
+{
+  "args": {
+    "domain": "kodcode",
+    "data_dir": "data/processed",
+    "model": "HuggingFaceTB/SmolLM2-1.7B",
+    "output_dir": null,
+    "epochs": 3,
+    "lr": 1e-05,
+    "batch_size": 4,
+    "grad_accum": 8,
+    "max_length": 1024,
+    "max_train_rows": null,
+    "max_steps": -1,
+    "no_bf16": false,
+    "lora_r": 0,
+    "lora_alpha": null,
+    "lora_dropout": 0.05,
+    "lora_targets": ".*language_model.*\\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)"
+  },
+  "train_rows": 11311,
+  "val_rows": 200,
+  "train_loss": 0.23478001221425115,
+  "eval_loss": 0.256521999835968,
+  "steps": 1062,
+  "minutes": 23.5,
+  "device": "NVIDIA H200",
+  "versions": {
+    "torch": "2.14.0+cu126",
+    "transformers": "5.22.0",
+    "trl": "1.17.0"
+  }
+}

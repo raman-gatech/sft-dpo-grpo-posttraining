@@ -1,0 +1,17 @@
+{
+  "model": "runs/sft-math/final",
+  "split": "test",
+  "n_problems": 200,
+  "n_samples": 16,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "max_new_tokens": 768,
+  "fewshot": 0,
+  "pass@1": 0.04625,
+  "pass@4": 0.12992307692307686,
+  "pass@8": 0.1915881895881895,
+  "pass@16": 0.25,
+  "solved_at_least_once": 50,
+  "solved_every_time": 0,
+  "grpo_mixed_group_share_g8": 0.1913313908313907
+}

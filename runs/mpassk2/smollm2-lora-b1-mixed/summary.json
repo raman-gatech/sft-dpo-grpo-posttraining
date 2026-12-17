@@ -1,0 +1,17 @@
+{
+  "model": "/tmp/smol-lora-7301735/sft/final",
+  "split": "test",
+  "n_problems": 200,
+  "n_samples": 16,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "max_new_tokens": 768,
+  "fewshot": 0,
+  "pass@1": 0.22625,
+  "pass@4": 0.4173489010989007,
+  "pass@8": 0.5180213675213676,
+  "pass@16": 0.605,
+  "solved_at_least_once": 121,
+  "solved_every_time": 6,
+  "grpo_mixed_group_share_g8": 0.46642968142968155
+}

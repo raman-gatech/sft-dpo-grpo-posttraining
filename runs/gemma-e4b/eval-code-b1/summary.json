@@ -1,0 +1,15 @@
+{
+  "model": "runs/gemma-e4b/sft-code/final",
+  "split": "test",
+  "n": 165,
+  "pass@1": 0.0,
+  "passed_public_tests": 0.0,
+  "verdicts": {
+    "wrong answer": 113,
+    "runtime error": 36,
+    "syntax error": 14,
+    "timeout": 2
+  },
+  "verified_n": 110,
+  "pass@1_verified": 0.0
+}

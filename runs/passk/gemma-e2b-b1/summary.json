@@ -1,0 +1,31 @@
+{
+  "model": "runs/gemma-e2b/sft-code/final",
+  "split": "test",
+  "n_problems": 110,
+  "n_samples": 32,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "max_new_tokens": 1024,
+  "pass@1": 0.0008522727272727272,
+  "pass@4": 0.0032991202346041057,
+  "pass@8": 0.006304985337243402,
+  "pass@16": 0.011436950146627566,
+  "pass@32": 0.01818181818181818,
+  "solved_at_least_once": 2,
+  "easy_cf<=1200": {
+    "n_problems": 42,
+    "pass@1": 0.002232142857142857,
+    "pass@4": 0.008640552995391706,
+    "pass@8": 0.01651305683563748,
+    "pass@16": 0.029953917050691243,
+    "pass@32": 0.047619047619047616,
+    "solved_at_least_once": 2
+  },
+  "verdicts": {
+    "runtime error": 1685,
+    "wrong answer": 1485,
+    "syntax error": 281,
+    "timeout": 66,
+    "passed": 3
+  }
+}

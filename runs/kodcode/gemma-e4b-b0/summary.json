@@ -1,0 +1,27 @@
+{
+  "model": "google/gemma-4-E4B",
+  "data": "kodcode",
+  "n": 500,
+  "accuracy": 0.482,
+  "verdicts": {
+    "passed": 241,
+    "wrong answer": 195,
+    "runtime error": 52,
+    "syntax error": 10,
+    "timeout": 2
+  },
+  "accuracy_by_difficulty": {
+    "easy": {
+      "n": 338,
+      "accuracy": 0.5473372781065089
+    },
+    "hard": {
+      "n": 71,
+      "accuracy": 0.36619718309859156
+    },
+    "medium": {
+      "n": 91,
+      "accuracy": 0.32967032967032966
+    }
+  }
+}

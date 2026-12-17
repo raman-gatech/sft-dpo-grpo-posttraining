@@ -1,0 +1,92 @@
+{
+  "amc_aime": {
+    "sampled": 78,
+    "matched_exact": 78,
+    "answer_agrees": 59,
+    "solution_has_boxed": 62,
+    "solution_valid": 62,
+    "usable": 48
+  },
+  "aops_forum": {
+    "sampled": 500,
+    "matched_loose": 296,
+    "answer_agrees": 368,
+    "solution_has_boxed": 398,
+    "solution_valid": 387,
+    "usable": 353,
+    "matched_exact": 107
+  },
+  "big_math": {
+    "sampled": 500
+  },
+  "cn_k12": {
+    "sampled": 500,
+    "matched_exact": 492,
+    "answer_agrees": 474,
+    "solution_has_boxed": 489,
+    "solution_valid": 483,
+    "usable": 466
+  },
+  "gsm8k": {
+    "sampled": 500,
+    "matched_exact": 345,
+    "answer_agrees": 304,
+    "solution_has_boxed": 346,
+    "solution_valid": 346,
+    "usable": 304,
+    "matched_loose": 1
+  },
+  "harp": {
+    "sampled": 500,
+    "matched_exact": 46,
+    "answer_agrees": 52,
+    "solution_has_boxed": 51,
+    "solution_valid": 54,
+    "usable": 42,
+    "matched_loose": 16
+  },
+  "math": {
+    "sampled": 500,
+    "matched_exact": 10,
+    "answer_agrees": 14,
+    "solution_has_boxed": 19,
+    "solution_valid": 19,
+    "usable": 13,
+    "matched_loose": 11
+  },
+  "olympiads": {
+    "sampled": 500,
+    "matched_loose": 10,
+    "answer_agrees": 4,
+    "solution_has_boxed": 1,
+    "solution_valid": 10,
+    "usable": 4,
+    "matched_exact": 1
+  },
+  "omnimath": {
+    "sampled": 500,
+    "matched_loose": 46,
+    "answer_agrees": 33,
+    "solution_has_boxed": 81,
+    "solution_valid": 27,
+    "matched_exact": 70,
+    "usable": 6
+  },
+  "openmath": {
+    "sampled": 500,
+    "matched_exact": 295,
+    "answer_agrees": 258,
+    "solution_has_boxed": 299,
+    "solution_valid": 296,
+    "usable": 258,
+    "matched_loose": 4
+  },
+  "orca_math": {
+    "sampled": 500,
+    "matched_exact": 500,
+    "answer_agrees": 497,
+    "solution_has_boxed": 500,
+    "solution_valid": 491,
+    "usable": 488
+  }
+}

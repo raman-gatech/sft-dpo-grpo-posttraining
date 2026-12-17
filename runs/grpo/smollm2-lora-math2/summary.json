@@ -1,0 +1,7 @@
+{
+  "model": "/tmp/grpo-7344777/final",
+  "split": "test",
+  "n": 500,
+  "fewshot": 0,
+  "accuracy": 0.24
+}

@@ -1,0 +1,26 @@
+{
+  "model": "reference programs",
+  "data": "kodcode_candidates",
+  "n": 13000,
+  "accuracy": 0.923923076923077,
+  "verdicts": {
+    "passed": 12011,
+    "runtime error": 689,
+    "wrong answer": 299,
+    "timeout": 1
+  },
+  "accuracy_by_difficulty": {
+    "easy": {
+      "n": 8150,
+      "accuracy": 0.943558282208589
+    },
+    "hard": {
+      "n": 2159,
+      "accuracy": 0.8860583603520148
+    },
+    "medium": {
+      "n": 2691,
+      "accuracy": 0.8948346339650688
+    }
+  }
+}

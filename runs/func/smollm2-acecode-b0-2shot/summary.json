@@ -1,0 +1,26 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-1.7B",
+  "data": "acecode",
+  "n": 200,
+  "accuracy": 0.455,
+  "verdicts": {
+    "wrong answer": 95,
+    "passed": 91,
+    "runtime error": 13,
+    "syntax error": 1
+  },
+  "accuracy_by_source": {
+    "bigcode_python_fns": {
+      "n": 73,
+      "accuracy": 0.5205479452054794
+    },
+    "evol": {
+      "n": 60,
+      "accuracy": 0.43333333333333335
+    },
+    "oss": {
+      "n": 67,
+      "accuracy": 0.40298507462686567
+    }
+  }
+}

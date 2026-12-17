@@ -1,0 +1,8 @@
+site/* linguist-documentation=true
+figures/* linguist-generated=true
+runs/* linguist-generated=true
+runs/*/* linguist-generated=true
+runs/*/*/* linguist-generated=true
+data/* linguist-generated=true
+data/*/* linguist-generated=true
+data/*/*/* linguist-generated=true

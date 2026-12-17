@@ -1,0 +1,17 @@
+{
+  "model": "runs/gemma-e4b/sft-math2/final",
+  "split": "test",
+  "n_problems": 200,
+  "n_samples": 16,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "max_new_tokens": 768,
+  "fewshot": 0,
+  "pass@1": 0.40875,
+  "pass@4": 0.6197142857142857,
+  "pass@8": 0.7083834498834501,
+  "pass@16": 0.78,
+  "solved_at_least_once": 156,
+  "solved_every_time": 29,
+  "grpo_mixed_group_share_g8": 0.531315850815851
+}

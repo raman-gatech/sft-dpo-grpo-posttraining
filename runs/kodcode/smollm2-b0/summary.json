@@ -1,0 +1,27 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-1.7B",
+  "data": "kodcode",
+  "n": 500,
+  "accuracy": 0.276,
+  "verdicts": {
+    "wrong answer": 276,
+    "passed": 138,
+    "runtime error": 71,
+    "syntax error": 11,
+    "timeout": 4
+  },
+  "accuracy_by_difficulty": {
+    "easy": {
+      "n": 338,
+      "accuracy": 0.31952662721893493
+    },
+    "hard": {
+      "n": 71,
+      "accuracy": 0.19718309859154928
+    },
+    "medium": {
+      "n": 91,
+      "accuracy": 0.17582417582417584
+    }
+  }
+}

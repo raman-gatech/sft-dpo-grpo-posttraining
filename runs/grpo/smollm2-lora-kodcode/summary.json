@@ -1,0 +1,27 @@
+{
+  "model": "/tmp/grpo-7348265/final",
+  "data": "kodcode",
+  "n": 500,
+  "accuracy": 0.47,
+  "verdicts": {
+    "passed": 235,
+    "wrong answer": 224,
+    "runtime error": 32,
+    "syntax error": 8,
+    "timeout": 1
+  },
+  "accuracy_by_difficulty": {
+    "easy": {
+      "n": 338,
+      "accuracy": 0.5295857988165681
+    },
+    "hard": {
+      "n": 71,
+      "accuracy": 0.30985915492957744
+    },
+    "medium": {
+      "n": 91,
+      "accuracy": 0.37362637362637363
+    }
+  }
+}

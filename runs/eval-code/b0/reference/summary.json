@@ -1,0 +1,12 @@
+{
+  "model": "reference solutions",
+  "split": "test",
+  "n": 121,
+  "pass@1": 0.9090909090909091,
+  "passed_public_tests": 0.9256198347107438,
+  "verdicts": {
+    "passed": 110,
+    "wrong answer": 8,
+    "runtime error": 3
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "model": "/tmp/smol-lora-7301734/sft/final",
+  "data": "kodcode",
+  "n": 499,
+  "accuracy": 0.44288577154308617,
+  "verdicts": {
+    "wrong answer": 235,
+    "passed": 221,
+    "runtime error": 33,
+    "syntax error": 9,
+    "timeout": 1
+  },
+  "accuracy_by_difficulty": {
+    "easy": {
+      "n": 338,
+      "accuracy": 0.5118343195266272
+    },
+    "hard": {
+      "n": 70,
+      "accuracy": 0.2857142857142857
+    },
+    "medium": {
+      "n": 91,
+      "accuracy": 0.3076923076923077
+    }
+  }
+}

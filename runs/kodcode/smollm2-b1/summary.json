@@ -1,0 +1,27 @@
+{
+  "model": "runs/sft-kodcode/final",
+  "data": "kodcode",
+  "n": 500,
+  "accuracy": 0.48,
+  "verdicts": {
+    "passed": 240,
+    "wrong answer": 221,
+    "runtime error": 33,
+    "syntax error": 4,
+    "timeout": 2
+  },
+  "accuracy_by_difficulty": {
+    "easy": {
+      "n": 338,
+      "accuracy": 0.5443786982248521
+    },
+    "hard": {
+      "n": 71,
+      "accuracy": 0.38028169014084506
+    },
+    "medium": {
+      "n": 91,
+      "accuracy": 0.31868131868131866
+    }
+  }
+}

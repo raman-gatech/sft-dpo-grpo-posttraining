@@ -1,0 +1,23 @@
+{
+  "model": "reference programs",
+  "data": "acecode",
+  "n": 300,
+  "accuracy": 1.0,
+  "verdicts": {
+    "passed": 300
+  },
+  "accuracy_by_source": {
+    "bigcode_python_fns": {
+      "n": 112,
+      "accuracy": 1.0
+    },
+    "evol": {
+      "n": 83,
+      "accuracy": 1.0
+    },
+    "oss": {
+      "n": 105,
+      "accuracy": 1.0
+    }
+  }
+}

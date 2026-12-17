@@ -1,0 +1,7 @@
+{
+  "model": "google/gemma-4-E4B",
+  "split": "test",
+  "n": 500,
+  "fewshot": 3,
+  "accuracy": 0.404
+}

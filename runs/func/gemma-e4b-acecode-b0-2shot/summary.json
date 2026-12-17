@@ -1,0 +1,25 @@
+{
+  "model": "google/gemma-4-E4B",
+  "data": "acecode",
+  "n": 200,
+  "accuracy": 0.6,
+  "verdicts": {
+    "passed": 120,
+    "wrong answer": 75,
+    "runtime error": 5
+  },
+  "accuracy_by_source": {
+    "bigcode_python_fns": {
+      "n": 73,
+      "accuracy": 0.684931506849315
+    },
+    "evol": {
+      "n": 60,
+      "accuracy": 0.55
+    },
+    "oss": {
+      "n": 67,
+      "accuracy": 0.5522388059701493
+    }
+  }
+}

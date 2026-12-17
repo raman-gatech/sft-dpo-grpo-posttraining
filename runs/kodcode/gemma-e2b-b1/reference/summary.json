@@ -1,0 +1,23 @@
+{
+  "model": "reference programs",
+  "data": "kodcode",
+  "n": 500,
+  "accuracy": 1.0,
+  "verdicts": {
+    "passed": 500
+  },
+  "accuracy_by_difficulty": {
+    "easy": {
+      "n": 338,
+      "accuracy": 1.0
+    },
+    "hard": {
+      "n": 71,
+      "accuracy": 1.0
+    },
+    "medium": {
+      "n": 91,
+      "accuracy": 1.0
+    }
+  }
+}

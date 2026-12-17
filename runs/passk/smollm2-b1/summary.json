@@ -1,0 +1,31 @@
+{
+  "model": "runs/sft-code/final",
+  "split": "test",
+  "n_problems": 110,
+  "n_samples": 32,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "max_new_tokens": 1024,
+  "pass@1": 0.0002840909090909091,
+  "pass@4": 0.0011363636363636363,
+  "pass@8": 0.0022727272727272726,
+  "pass@16": 0.004545454545454545,
+  "pass@32": 0.00909090909090909,
+  "solved_at_least_once": 1,
+  "easy_cf<=1200": {
+    "n_problems": 42,
+    "pass@1": 0.0,
+    "pass@4": 0.0,
+    "pass@8": 0.0,
+    "pass@16": 0.0,
+    "pass@32": 0.0,
+    "solved_at_least_once": 0
+  },
+  "verdicts": {
+    "runtime error": 1654,
+    "wrong answer": 1556,
+    "syntax error": 243,
+    "timeout": 66,
+    "passed": 1
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "created": "2026-10-30T04:17:42+00:00",
+  "seed": 7643,
+  "tokenizer": "HuggingFaceTB/SmolLM2-1.7B",
+  "counts": {
+    "train": 2040,
+    "val": 94,
+    "test": 165
+  },
+  "sha256": {
+    "train": "c53d0ceae968e0f847b75aa25b2a34c0596a65cdc7f2c3bec4825ebab85b857e",
+    "val": "64bdd5139d733ba1c10b3d82c4fb1871ed0608e3145142566cb98824fbe9aa82",
+    "test": "77f87717054b7da87511105e92939c571f14b9ab16769ed62a23dd53b64dba34"
+  },
+  "args": {
+    "domains": [
+      "code"
+    ],
+    "out_dir": "data/processed",
+    "raw_dir": "data/raw",
+    "tokenizer": "HuggingFaceTB/SmolLM2-1.7B",
+    "overwrite": false,
+    "math_shards": 2,
+    "math_files": null,
+    "math_test": 500,
+    "math_val": 200,
+    "math_max_tokens": 1024,
+    "code_shards": 10,
+    "code_train_files": null,
+    "code_valid_files": null,
+    "code_test_files": null,
+    "code_max_tokens": 2048,
+    "max_train_tests": 10
+  },
+  "files": {
+    "train": [
+      "data/raw/code_contests/data/train-00000-of-00039-e991a271dbfa9925.parquet",
+      "data/raw/code_contests/data/train-00001-of-00039-e092fe56fda18715.parquet",
+      "data/raw/code_contests/data/train-00002-of-00039-9cea23812e920e41.parquet",
+      "data/raw/code_contests/data/train-00003-of-00039-e3822fccad6e083a.parquet",
+      "data/raw/code_contests/data/train-00004-of-00039-cefe355b4667b27e.parquet",
+      "data/raw/code_contests/data/train-00005-of-00039-b7580d2d846c2136.parquet",
+      "data/raw/code_contests/data/train-00006-of-00039-65184bb9f7d61fde.parquet",
+      "data/raw/code_contests/data/train-00007-of-00039-05785de21e8b8429.parquet",
+      "data/raw/code_contests/data/train-00008-of-00039-7246e6b7423b404f.parquet",
+      "data/raw/code_contests/data/train-00009-of-00039-b8c920f6629b57b2.parquet"
+    ],
+    "val": [
+      "data/raw/code_contests/data/valid-00000-of-00001-5e672c5751f060d3.parquet"
+    ],
+    "test": [
+      "data/raw/code_contests/data/test-00000-of-00001-9c49eeff30aacaa8.parquet"
+    ]
+  },
+  "dropped": {
+    "train: no Python 3 solution under 2048 tokens": 1380,
+    "val: no Python 3 solution under 2048 tokens": 23
+  }
+}

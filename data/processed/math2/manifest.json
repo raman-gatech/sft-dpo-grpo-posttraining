@@ -1,0 +1,47 @@
+{
+  "seed": 7643,
+  "sources": [
+    "orca_math",
+    "cn_k12"
+  ],
+  "max_tokens": 1024,
+  "dropped": {
+    "orca_math: no valid solution": 94,
+    "orca_math: answers disagree": 22,
+    "orca_math: longer than 1024 tokens": 4,
+    "orca_math: no NuminaMath match": 2,
+    "cn_k12: answers disagree": 175,
+    "cn_k12: no valid solution": 157,
+    "cn_k12: longer than 1024 tokens": 23,
+    "cn_k12: no NuminaMath match": 76
+  },
+  "splits": {
+    "test": {
+      "n": 500,
+      "sha256": "46589775b86dbd745b879fb62428609aee4fd0c5222f48d02993b5a77c2edde7",
+      "by_source": {
+        "orca_math": 250,
+        "cn_k12": 250
+      },
+      "mean_llama8b_solve_rate": 0.559
+    },
+    "val": {
+      "n": 200,
+      "sha256": "a039705c5cfda9f7e9a491e08d8e45660d9f60ccd76e3ed9dcba53a854b24644",
+      "by_source": {
+        "orca_math": 100,
+        "cn_k12": 100
+      },
+      "mean_llama8b_solve_rate": 0.505
+    },
+    "train": {
+      "n": 10000,
+      "sha256": "ba4b9401be9b69fa9e0a37031183ca3dbf466c4ecf05056d3d4d93a75d98d964",
+      "by_source": {
+        "orca_math": 5000,
+        "cn_k12": 5000
+      },
+      "mean_llama8b_solve_rate": 0.555
+    }
+  }
+}

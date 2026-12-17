@@ -1,0 +1,71 @@
+{
+  "source": "KodCode/KodCode-V1 (CC-BY-NC-4.0)",
+  "seed": 7643,
+  "skipped_subsets": [
+    "Code_Contests",
+    "Codeforces",
+    "Taco"
+  ],
+  "splits": {
+    "test": {
+      "n": 500,
+      "sha256": "f609836d23e80490f09a301be4b7728d2a5a1fc43ca3e2cd29124af39b1384db",
+      "difficulty": {
+        "easy": 338,
+        "hard": 71,
+        "medium": 91
+      },
+      "subsets": {
+        "Prefill": 101,
+        "Data_Structure": 52,
+        "Docs": 37,
+        "Leetcode": 53,
+        "Filter": 157,
+        "Apps": 34,
+        "Algorithm": 30,
+        "Evol": 23,
+        "Package": 13
+      }
+    },
+    "val": {
+      "n": 200,
+      "sha256": "e160eb5e794e978c4133606ecb440b4c521e83c7894d26023956d299659e4208",
+      "difficulty": {
+        "hard": 27,
+        "easy": 128,
+        "medium": 45
+      },
+      "subsets": {
+        "Algorithm": 17,
+        "Prefill": 33,
+        "Filter": 62,
+        "Leetcode": 27,
+        "Docs": 15,
+        "Data_Structure": 16,
+        "Evol": 11,
+        "Apps": 14,
+        "Package": 5
+      }
+    },
+    "train": {
+      "n": 11311,
+      "sha256": "324b1c1ad20ebd1c192d92fa7d3e3669616e65e64a8d964dabd5a07e51a1a9d7",
+      "difficulty": {
+        "easy": 7224,
+        "medium": 2272,
+        "hard": 1815
+      },
+      "subsets": {
+        "Docs": 655,
+        "Filter": 3225,
+        "Prefill": 2145,
+        "Data_Structure": 1360,
+        "Leetcode": 1221,
+        "Evol": 559,
+        "Apps": 936,
+        "Algorithm": 984,
+        "Package": 226
+      }
+    }
+  }
+}

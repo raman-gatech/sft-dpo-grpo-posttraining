@@ -1,0 +1,7 @@
+{
+  "model": "runs/gemma-e4b/sft-math/final",
+  "split": "test",
+  "n": 500,
+  "fewshot": 0,
+  "accuracy": 0.092
+}

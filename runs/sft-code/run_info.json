@@ -1,0 +1,28 @@
+{
+  "args": {
+    "domain": "code",
+    "data_dir": "data/processed",
+    "model": "HuggingFaceTB/SmolLM2-1.7B",
+    "output_dir": null,
+    "epochs": 3,
+    "lr": 1e-05,
+    "batch_size": 4,
+    "grad_accum": 8,
+    "max_length": 2048,
+    "max_train_rows": null,
+    "max_steps": -1,
+    "no_bf16": false
+  },
+  "train_rows": 2040,
+  "val_rows": 94,
+  "train_loss": 0.7178346278766791,
+  "eval_loss": 0.7450175881385803,
+  "steps": 192,
+  "minutes": 8.5,
+  "device": "NVIDIA H100 80GB HBM3",
+  "versions": {
+    "torch": "2.14.0+cu126",
+    "transformers": "5.22.0",
+    "trl": "1.17.0"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-1.7B",
+  "split": "test",
+  "n": 500,
+  "fewshot": 3,
+  "accuracy": 0.17
+}

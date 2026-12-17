@@ -1,0 +1,21 @@
+{
+  "model": "reference programs",
+  "data": "kodcode",
+  "n": 300,
+  "accuracy": 0.9033333333333333,
+  "verdicts": {
+    "passed": 271,
+    "runtime error": 17,
+    "wrong answer": 12
+  },
+  "accuracy_by_difficulty": {
+    "easy": {
+      "n": 237,
+      "accuracy": 0.919831223628692
+    },
+    "medium": {
+      "n": 63,
+      "accuracy": 0.8412698412698413
+    }
+  }
+}

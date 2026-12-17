@@ -1,0 +1,16 @@
+{
+  "model": "runs/sft-code/final",
+  "split": "test",
+  "n": 165,
+  "pass@1": 0.006060606060606061,
+  "passed_public_tests": 0.01818181818181818,
+  "verdicts": {
+    "wrong answer": 99,
+    "runtime error": 54,
+    "syntax error": 10,
+    "passed": 1,
+    "timeout": 1
+  },
+  "verified_n": 110,
+  "pass@1_verified": 0.00909090909090909
+}

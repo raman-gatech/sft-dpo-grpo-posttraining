@@ -1,0 +1,7 @@
+{
+  "model": "/tmp/smol-lora-7301735/sft/final",
+  "split": "test",
+  "n": 500,
+  "fewshot": 0,
+  "accuracy": 0.248
+}

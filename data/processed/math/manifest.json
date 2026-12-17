@@ -1,0 +1,44 @@
+{
+  "created": "2026-10-30T03:37:54+00:00",
+  "seed": 7643,
+  "tokenizer": "HuggingFaceTB/SmolLM2-1.7B",
+  "counts": {
+    "train": 9884,
+    "val": 200,
+    "test": 500
+  },
+  "sha256": {
+    "train": "9179c274a060c8a85d8333d0b684ea93fea12ea009daeb22df5e431124386713",
+    "val": "2e546cb0cba0fadd774d93c7ce7c842a11f3a6f221c87d0dd9a32c7b6eacc07f",
+    "test": "461e87bb669e26949c1c3ec600f581e8ff2619bb6f36693c2c3d1a9f32a8848a"
+  },
+  "args": {
+    "domains": [
+      "math"
+    ],
+    "out_dir": "data/processed",
+    "raw_dir": "data/raw",
+    "tokenizer": "HuggingFaceTB/SmolLM2-1.7B",
+    "overwrite": false,
+    "math_shards": 2,
+    "math_files": null,
+    "math_test": 500,
+    "math_val": 200,
+    "math_max_tokens": 1024,
+    "code_shards": 10,
+    "code_train_files": null,
+    "code_valid_files": null,
+    "code_test_files": null,
+    "code_max_tokens": 2048,
+    "max_train_tests": 10
+  },
+  "files": [
+    "data/raw/openr1/data/train-00000-of-00010.parquet",
+    "data/raw/openr1/data/train-00001-of-00010.parquet"
+  ],
+  "dropped": {
+    "not a word problem (MCQ, proof, other)": 3242,
+    "answer never verified by math-verify": 3604,
+    "longer than 1024 tokens": 1318
+  }
+}

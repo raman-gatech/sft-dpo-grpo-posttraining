@@ -1,0 +1,14 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-1.7B",
+  "split": "test",
+  "n": 165,
+  "pass@1": 0.0,
+  "passed_public_tests": 0.0,
+  "verdicts": {
+    "wrong answer": 71,
+    "syntax error": 51,
+    "runtime error": 43
+  },
+  "verified_n": 110,
+  "pass@1_verified": 0.0
+}

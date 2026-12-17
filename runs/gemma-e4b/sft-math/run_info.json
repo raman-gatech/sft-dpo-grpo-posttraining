@@ -1,0 +1,33 @@
+{
+  "args": {
+    "domain": "math",
+    "data_dir": "data/processed",
+    "model": "google/gemma-4-E4B",
+    "output_dir": "runs/gemma-e4b/sft-math",
+    "epochs": 2.0,
+    "lr": 0.0001,
+    "batch_size": 4,
+    "grad_accum": 8,
+    "max_length": 1024,
+    "max_train_rows": null,
+    "max_steps": -1,
+    "no_bf16": false,
+    "lora_r": 64,
+    "lora_alpha": null,
+    "lora_dropout": 0.05,
+    "lora_targets": ".*language_model.*\\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)"
+  },
+  "train_rows": 9884,
+  "val_rows": 200,
+  "train_loss": 0.6970795188521104,
+  "eval_loss": 0.7329821586608887,
+  "steps": 618,
+  "minutes": 129.8,
+  "device": "NVIDIA H200",
+  "versions": {
+    "torch": "2.14.0+cu126",
+    "transformers": "5.22.0",
+    "trl": "1.17.0",
+    "peft": "0.21.2"
+  }
+}

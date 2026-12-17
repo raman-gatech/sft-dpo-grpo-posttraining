@@ -1,0 +1,7 @@
+{
+  "model": "/tmp/grpo-7322239/grpo_merged",
+  "split": "test",
+  "n": 500,
+  "fewshot": 0,
+  "accuracy": 0.464
+}
