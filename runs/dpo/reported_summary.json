@@ -1,0 +1,15 @@
+{
+  "provenance": "Reported from the CS 7643 final study table (Pranav Virupaksha's Stage-2A DPO runs on the shared 3,000-prompt subset, 500 held-out test problems/domain). Raw per-run summary.json files from the shared cluster folder are scheduled for export in Wave 0.",
+  "results": {
+    "math2": {
+      "smollm2": {"accuracy": 0.260, "n": 500},
+      "gemma-e2b": {"accuracy": 0.248, "n": 500},
+      "gemma-e4b": {"accuracy": 0.468, "n": 500}
+    },
+    "kodcode": {
+      "smollm2": {"accuracy": 0.441, "n": 500},
+      "gemma-e2b": {"accuracy": 0.491, "n": 500},
+      "gemma-e4b": {"accuracy": 0.634, "n": 500}
+    }
+  }
+}

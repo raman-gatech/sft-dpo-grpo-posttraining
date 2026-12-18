@@ -2,16 +2,16 @@
 # DPO: sample answers from the SFT model (sample_for_dpo.py). The SFT adapter comes straight from the shared
 # folder and is merged into the base model in memory. Use a job array to split problems across GPUs; re-submitting
 # resumes. Submit from the code folder:
-#   S=/storage/ice-shared/cs7643/shared-group-project-data/sft-dpo-grpo
-#   sbatch --time=0:30:00 sample_for_dpo.sbatch google/gemma-4-E2B $S/sft/gemma-e2b-math2 math2 runs/dpo/gemma-e2b-math2/smoke --n 32
+#   S="${SHARED_DIR:-./shared}"
+#   sbatch --time=0:30:00 sample_for_dpo.sbatch google/gemma-4-E2B "$S/sft/gemma-e2b-math2" math2 runs/dpo/gemma-e2b-math2/smoke --n 32
 #   sbatch --array=0-3 sample_for_dpo.sbatch google/gemma-4-E2B $S/sft/gemma-e2b-math2 math2 runs/dpo/gemma-e2b-math2/samples --num_shards 4
 #   sbatch sample_for_dpo.sbatch google/gemma-4-E2B $S/sft/gemma-e2b-math2 math2 runs/dpo/gemma-e2b-math2/val_samples --split val
 # With --array, pass --num_shards equal to the array size (at most 50 jobs submitted at once). Extra flags go to
 # sample_for_dpo.py. Time the smoke run first and scale --array / --time from it.
 # Once, before the first submit: mkdir -p ~/scratch/cs7643-project/code/logs   (Slurm opens the log files before the script runs; a missing folder fails the job at once with no output)
 #SBATCH --job-name=dposample
-#SBATCH --output=/home/hice1/pvirupaksha3/scratch/cs7643-project/code/logs/%x-%j.out
-#SBATCH --error=/home/hice1/pvirupaksha3/scratch/cs7643-project/code/logs/%x-%j.err
+#SBATCH --output=logs/%x-%j.out
+#SBATCH --error=logs/%x-%j.err
 #SBATCH --account=coc
 #SBATCH --qos=coc-ice
 #SBATCH --partition=coc-gpu

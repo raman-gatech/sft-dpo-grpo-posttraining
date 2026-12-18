@@ -28,7 +28,7 @@ WORK="${TMPDIR:-/tmp}/smol-lora-$SLURM_JOB_ID"
 mkdir -p "$WORK"
 trap 'rm -rf "$WORK"' EXIT
 export HF_DATASETS_CACHE="$WORK/hf-datasets"
-SHARED=/storage/ice-shared/cs7643/shared-group-project-data/sft-dpo-grpo/sft/smollm2-lora-$DOMAIN
+SHARED="${SHARED_DIR:-$HOME/scratch/sft-dpo-grpo-shared}/sft/smollm2-lora-$DOMAIN"
 RUN="runs/smollm2-lora/sft-$DOMAIN"
 N=500
 SAMPLED=200

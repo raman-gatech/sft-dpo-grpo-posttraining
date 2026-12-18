@@ -18,7 +18,9 @@ pass@k with the unbiased estimator of Chen et al. 2021, instead of one greedy pr
 """
 import argparse
 import json
-import resource
+import math
+import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -34,13 +36,69 @@ def read_jsonl(path):
         return [json.loads(line) for line in f]
 
 
-def limit_memory(max_bytes):
-    def apply():
+# Child-side resource guard run AFTER exec (avoids thread-unsafe preexec_fn fork deadlocks
+# when invoked from ThreadPoolExecutor inside a multi-threaded PyTorch/CUDA process).
+_RLIMIT_BOOTSTRAP = """
+import math, resource, runpy, sys
+max_bytes = int(sys.argv[1])
+cpu_secs = int(sys.argv[2])
+target = sys.argv[3]
+sys.argv = [target] + sys.argv[4:]
+for lim, val in (
+    (getattr(resource, "RLIMIT_AS", None), (max_bytes, max_bytes)),
+    (getattr(resource, "RLIMIT_CPU", None), (cpu_secs, cpu_secs)),
+    (getattr(resource, "RLIMIT_FSIZE", None), (64 * 1024 * 1024, 64 * 1024 * 1024)),
+):
+    if lim is not None:
         try:
-            resource.setrlimit(resource.RLIMIT_AS, (max_bytes, max_bytes))
+            soft, hard = resource.getrlimit(lim)
+            if hard != resource.RLIM_INFINITY:
+                val = (min(val[0], hard), min(val[1], hard))
+            resource.setrlimit(lim, val)
         except (ValueError, OSError):
-            pass  # macOS doesn't support RLIMIT_AS; the time limit still applies
-    return apply
+            pass
+runpy.run_path(target, run_name="__main__")
+""".strip()
+
+
+def run_limited_python(script_path, extra_args=(), *, cwd, timeout, max_bytes, stdin_data=None):
+    """Run a Python script in a new process group with child-side resource limits (no preexec_fn).
+
+    Using start_new_session=True without preexec_fn lets Python use posix_spawn (safe under
+    multi-threaded PyTorch/CUDA) and guarantees timeouts kill the entire process group.
+    """
+    cpu_secs = max(1, math.ceil(timeout) + 1)
+    cmd = [
+        sys.executable, "-I", "-c", _RLIMIT_BOOTSTRAP,
+        str(int(max_bytes)), str(cpu_secs), str(script_path), *map(str, extra_args),
+    ]
+    env = {
+        "PATH": os.environ.get("PATH", ""),
+        "HOME": str(cwd),
+        "TMPDIR": str(cwd),
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONNOUSERSITE": "1",
+    }
+    proc = subprocess.Popen(
+        cmd,
+        stdin=subprocess.PIPE if stdin_data is not None else subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        cwd=cwd,
+        env=env,
+        start_new_session=True,
+    )
+    try:
+        stdout, stderr = proc.communicate(input=stdin_data, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        proc.communicate()
+        raise
+    return subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
 
 
 def run_program(code, tests, seconds, max_bytes):
@@ -56,14 +114,8 @@ def run_program(code, tests, seconds, max_bytes):
         path.write_text(code)
         for i, (given, expected) in enumerate(tests):
             try:
-                proc = subprocess.run(
-                    [sys.executable, "-I", str(path)],
-                    input=given,
-                    capture_output=True,
-                    text=True,
-                    timeout=seconds,
-                    cwd=tmp,
-                    preexec_fn=limit_memory(max_bytes),
+                proc = run_limited_python(
+                    path, cwd=tmp, timeout=seconds, max_bytes=max_bytes, stdin_data=given,
                 )
             except subprocess.TimeoutExpired:
                 return "timeout", i

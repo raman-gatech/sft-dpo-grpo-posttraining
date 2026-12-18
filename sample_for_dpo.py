@@ -4,8 +4,8 @@ Writes one line per problem to <out>/samples[.shardI].jsonl: {"id", "samples": [
 Resumable (problems already in the file are skipped) and shardable (--shard I --num_shards N,
 for a Slurm array). Labeling and pairing happen later on CPU in build_dpo_pairs.py.
 
-    S=/storage/ice-shared/cs7643/shared-group-project-data/sft-dpo-grpo
-    python sample_for_dpo.py --base google/gemma-4-E4B --sft_adapter $S/sft/gemma-e4b-math2 --domain math2 \
+    S="${SHARED_DIR:-./shared}"
+    python sample_for_dpo.py --base google/gemma-4-E4B --sft_adapter "$S/sft/gemma-e4b-math2" --domain math2 \
         --out runs/dpo/gemma-e4b-math2/samples
 
 Use --split train for the real pairs and --split val for a small validation set of pairs

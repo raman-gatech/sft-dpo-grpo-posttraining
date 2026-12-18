@@ -1,14 +1,14 @@
 #!/bin/bash
 # DPO: train a LoRA adapter on top of the SFT model (train_dpo.py). The SFT adapter comes from the shared folder.
 # Reads <pairs_dir>/train.jsonl and <pairs_dir>/val.jsonl; writes runs/dpo/<NAME>/adapter (small). Submit from the code folder:
-#   S=/storage/ice-shared/cs7643/shared-group-project-data/sft-dpo-grpo
-#   sbatch dpo.sbatch gemma-e2b-math2 google/gemma-4-E2B $S/sft/gemma-e2b-math2 math2 data/dpo/gemma-e2b-math2
+#   S="${SHARED_DIR:-./shared}"
+#   sbatch dpo.sbatch gemma-e2b-math2 google/gemma-4-E2B "$S/sft/gemma-e2b-math2" math2 data/dpo/gemma-e2b-math2
 #   sbatch --time=0:30:00 dpo.sbatch smoke google/gemma-4-E2B $S/sft/gemma-e2b-math2 math2 data/dpo/gemma-e2b-math2 --max_train_rows 32 --max_steps 2
 # Extra flags go to train_dpo.py (--lr, --epochs, --beta, ...). Add --save_steps N to checkpoint every N steps (default: none; a re-submit then resumes from the last one).
 # Once, before the first submit: mkdir -p ~/scratch/cs7643-project/code/logs   (Slurm opens the log files before the script runs; a missing folder fails the job at once with no output)
 #SBATCH --job-name=dpo
-#SBATCH --output=/home/hice1/pvirupaksha3/scratch/cs7643-project/code/logs/%x-%j.out
-#SBATCH --error=/home/hice1/pvirupaksha3/scratch/cs7643-project/code/logs/%x-%j.err
+#SBATCH --output=logs/%x-%j.out
+#SBATCH --error=logs/%x-%j.err
 #SBATCH --account=coc
 #SBATCH --qos=coc-ice
 #SBATCH --partition=coc-gpu

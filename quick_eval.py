@@ -15,6 +15,17 @@ import torch
 from math_verify import parse, verify
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
+import prompts
+
+
+def verify_math(text, gold_answer):
+    """Return True if math-verify confirms the first answer in `text` matches `gold_answer`."""
+    clean = prompts.strip_next_problem(text)
+    try:
+        return bool(verify(parse(f"${gold_answer}$"), parse(clean)))
+    except Exception:
+        return False
+
 
 def read_jsonl(path):
     with open(path) as f:
@@ -49,8 +60,7 @@ def sample_pass_k(rows, prefix, tok, model, device, args):
                 got[j] += texts[j * m:(j + 1) * m]
             left -= m
         for r, texts in zip(batch, got):
-            gold = parse(f"${r['answer']}$")
-            counts[r["id"]] = sum(verify(gold, parse(t.split("\n\n\nSolve the following")[0])) for t in texts)
+            counts[r["id"]] = sum(verify_math(t, r["answer"]) for t in texts)
         print(f"sampled {len(counts)}/{len(rows)} problems", flush=True)
 
     ks = [k for k in (1, 4, 8, 16, 32) if k <= args.n_samples]
@@ -130,8 +140,8 @@ def main():
         texts = tok.batch_decode(generated[:, inputs["input_ids"].shape[1]:], skip_special_tokens=True)
         for r, text in zip(batch, texts):
             # A few-shot base model tends to keep going with a new problem; keep only its first answer
-            text = text.split("\n\n\nSolve the following")[0]
-            correct = verify(parse(f"${r['answer']}$"), parse(text))
+            text = prompts.strip_next_problem(text)
+            correct = verify_math(text, r["answer"])
             results.append({"id": r["id"], "answer": r["answer"], "correct": correct, "output": text})
         print(f"{len(results)}/{len(rows)}  accuracy so far {sum(x['correct'] for x in results) / len(results):.3f}")
 

@@ -5,8 +5,8 @@ is both the starting policy and, with the new adapter switched off, the frozen r
 ref_model is passed. Pairs come from build_dpo_pairs.py. The LoRA settings, batch size, schedule,
 seed and max length default to the ones train_sft.py used, so the methods differ only in the loss.
 
-    S=/storage/ice-shared/cs7643/shared-group-project-data/sft-dpo-grpo
-    python train_dpo.py --base google/gemma-4-E2B --sft_adapter $S/sft/gemma-e2b-math2 --domain math2 \\
+    S="${SHARED_DIR:-./shared}"
+    python train_dpo.py --base google/gemma-4-E2B --sft_adapter "$S/sft/gemma-e2b-math2" --domain math2 \\
         --train_pairs data/dpo/gemma-e2b-math2/train.jsonl --val_pairs data/dpo/gemma-e2b-math2/val.jsonl \\
         --output_dir runs/dpo/gemma-e2b-math2
 
@@ -50,7 +50,8 @@ def main():
                    help="checkpoint every N steps so a timed-out run can resume; 0 = none (runs are short and each checkpoint is 0.6-2 GB)")
     p.add_argument("--lora_r", type=int, default=64)
     p.add_argument("--lora_alpha", type=int, help="default: 2 x lora_r")
-    p.add_argument("--lora_dropout", type=float, default=0.05)
+    p.add_argument("--lora_dropout", type=float, default=0.0,
+                   help="0.0 keeps policy and disabled-adapter reference log-probs aligned at step 0")
     p.add_argument("--lora_targets", help="default: the pattern SFT used for this model family")
     p.add_argument("--max_train_rows", type=int)
     p.add_argument("--max_steps", type=int, default=-1, help="stop early, for smoke tests")
@@ -96,6 +97,7 @@ def main():
         output_dir=str(out),
         beta=args.beta,
         loss_type="sigmoid",  # the loss in the report (eq. 1)
+        disable_dropout=True,
         num_train_epochs=args.epochs,
         max_steps=args.max_steps,
         learning_rate=args.lr,

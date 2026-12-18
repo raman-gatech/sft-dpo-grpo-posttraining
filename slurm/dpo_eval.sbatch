@@ -2,15 +2,15 @@
 # Evaluate a DPO model on the 500 test problems with the same scripts and settings as the SFT evaluation.
 # Merges SFT adapter + DPO adapter into the base model on the node's own disk (nothing big goes to scratch), runs the
 # Step 3 evaluation, and leaves only summary.json / outputs.jsonl in runs/dpo/<NAME>/eval. Submit from the code folder:
-#   S=/storage/ice-shared/cs7643/shared-group-project-data/sft-dpo-grpo
-#   sbatch dpo_eval.sbatch gemma-e2b-math2 google/gemma-4-E2B $S/sft/gemma-e2b-math2 math2
+#   S="${SHARED_DIR:-./shared}"
+#   sbatch dpo_eval.sbatch gemma-e2b-math2 google/gemma-4-E2B "$S/sft/gemma-e2b-math2" math2
 # Control run, to check this pipeline reproduces the SFT score: SFT_ONLY=1 sbatch dpo_eval.sbatch ... (no DPO adapter; writes runs/dpo/<NAME>/eval_sft)
 # Validation-split eval (to choose a learning rate without touching the test set): SPLIT=val sbatch dpo_eval.sbatch ... (200 val problems; writes runs/dpo/<NAME>/eval_val)
 # Compare with the SFT model you started from, not with the base model.
 # Once, before the first submit: mkdir -p ~/scratch/cs7643-project/code/logs   (Slurm opens the log files before the script runs; a missing folder fails the job at once with no output)
 #SBATCH --job-name=dpoeval
-#SBATCH --output=/home/hice1/pvirupaksha3/scratch/cs7643-project/code/logs/%x-%j.out
-#SBATCH --error=/home/hice1/pvirupaksha3/scratch/cs7643-project/code/logs/%x-%j.err
+#SBATCH --output=logs/%x-%j.out
+#SBATCH --error=logs/%x-%j.err
 #SBATCH --account=coc
 #SBATCH --qos=coc-ice
 #SBATCH --partition=coc-gpu

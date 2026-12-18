@@ -49,7 +49,7 @@ WORK="${TMPDIR:-/tmp}/grpo-$SLURM_JOB_ID"
 mkdir -p "$WORK"
 trap 'rm -rf "$WORK"' EXIT
 export HF_DATASETS_CACHE="$WORK/hf-datasets"
-TEAM=/storage/ice-shared/cs7643/shared-group-project-data/sft-dpo-grpo
+TEAM="${SHARED_DIR:-$HOME/scratch/sft-dpo-grpo-shared}"
 MINE="$HOME/scratch/sft-dpo-grpo"
 RUN="$MINE/grpo/$NAME"
 SHARED=""

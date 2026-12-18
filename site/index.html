@@ -59,7 +59,7 @@
           <div class="kpi-card">
             <div class="kpi-value">42.7–54.1%</div>
             <div class="kpi-label">Active GRPO Signal Groups</div>
-            <div class="kpi-note">Lifted from &le;10% on dropped competition datasets</div>
+            <div class="kpi-note">Up from 0.2–1.7% (CodeContests) &amp; 17–25% (OpenR1-Math)</div>
           </div>
         </div>
       </div>
@@ -70,8 +70,9 @@
         <h2>Main Results (500 Held-Out Problems / Domain)</h2>
         <p class="section-intro">
           Every model uses rank-64 LoRA (&alpha;=128, bf16) and greedy decoding (768 max tokens for
-          math via <code>math-verify</code>, 512 for code via sandboxed <code>pytest</code> with
-          20s / 2 GB limits). Bold values indicate the highest score per model–domain row.
+          math via <code>math-verify</code>, 512 for code via resource-limited subprocess
+          <code>pytest</code> with 20s / 2 GB limits). Bold values indicate the highest score per
+          model–domain row.
         </p>
 
         <div tabindex="0" role="region" aria-labelledby="cap-main" class="table-wrapper">
@@ -158,18 +159,22 @@
 
     <section id="ablations" class="section">
       <div class="container">
-        <h2>GRPO &amp; DPO Ablations</h2>
+        <h2>GRPO &amp; DPO Regime Comparisons</h2>
         <p class="section-intro">
-          Both Stage-2 methods proved sensitive to learning rate and rollout budget. Scaling GRPO
-          from 6-hour runs (<code>gen_bs=8</code>, code LR <code>1e-5</code>) to 3,000-problem runs
-          (<code>gen_bs=64</code>, code LR <code>3e-6</code>) lifted KodCode pass@1 by +2.2% to
-          +3.2% across every model. In DPO, raising LR from <code>3e-6</code> to <code>2e-5</code>
-          helped SmolLM2 (+2.0/+2.1 pts) but degraded Gemma by 0.8 to 8.3 pts.
+          Both Stage-2 methods proved sensitive to learning rate and rollout regime. Moving GRPO
+          from the initial 6-hour L40S runs (<code>gen_bs=8</code>, code LR <code>1e-5</code>,
+          <code>dropout=0.05</code>, cosine schedule) to 3,000-problem H200 runs
+          (<code>gen_bs=64</code>, code LR <code>3e-6</code>, <code>dropout=0</code>, constant
+          schedule) lifted KodCode pass@1 by +2.2 to +3.2 pts across every model while math2 stayed
+          within noise (&minus;1.8 to +1.0 pts). Because multiple settings changed simultaneously,
+          this comparison is a multi-factor regime shift rather than a single-variable ablation. In
+          DPO, raising LR from <code>3e-6</code> to <code>2e-5</code> helped SmolLM2 (+2.0/+2.1 pts)
+          but degraded Gemma by 0.8 to 8.3 pts.
         </p>
 
         <div tabindex="0" role="region" aria-labelledby="cap-grpo" class="table-wrapper">
           <table>
-            <caption id="cap-grpo">GRPO Ablation: 6-Hour Runs (gen_bs=8) vs. 3,000-Problem Runs (gen_bs=64)</caption>
+            <caption id="cap-grpo">Multi-Factor GRPO Regime Comparison: 6-Hour L40S Runs (gen_bs=8) vs. 3,000-Problem H200 Runs (gen_bs=64)</caption>
             <thead>
               <tr>
                 <th>Model</th>
@@ -316,18 +321,18 @@
               <img src="assets/fig3_grpo_ablation.png" alt="GRPO 6-hour vs 3k ablation chart" loading="lazy">
             </button>
             <figcaption>
-              <strong>GRPO Budget &amp; LR Ablation</strong>
-              3,000-problem runs with lower code LR beat SFT and 6-hour GRPO on every KodCode model (+2.2% to +3.2%).
+              <strong>GRPO Regime Comparison (6h L40S vs. 3k H200)</strong>
+              3,000-problem H200 runs with lower code LR beat SFT and 6-hour L40S GRPO on every KodCode model (+2.2 to +3.2 pts), plotted on an honest 0-based scale.
             </figcaption>
           </figure>
 
           <figure class="figure-card">
-            <button type="button" class="figure-btn" data-src="assets/fig4_failure_modes.png" data-title="Failure Modes, Difficulty Scaling &amp; Active Signal Groups" data-alt="Three-panel chart showing KodCode verdicts, GRPO accuracy by difficulty, and active GRPO signal groups">
+            <button type="button" class="figure-btn" data-src="assets/fig4_failure_modes.png" data-title="Failure Modes, Difficulty Scaling &amp; Active Signal Groups" data-alt="Three-panel chart showing KodCode verdicts for SFT vs GRPO 3k, GRPO accuracy by difficulty, and verified active GRPO signal groups">
               <img src="assets/fig4_failure_modes.png" alt="Failure modes and active signal groups chart" loading="lazy">
             </button>
             <figcaption>
               <strong>Failure Modes &amp; Signal Density</strong>
-              (a) Syntax errors fall to 0.8%–2.0%; (b) Hard pass@1 drops to 31.0%–43.7%; (c) Active GRPO groups reach 42.7%–54.1%.
+              (a) SFT vs. GRPO 3k verdicts from committed JSONs (syntax errors 0.8%–1.6%); (b) Hard pass@1 drops to 31.0%–43.7%; (c) Active GRPO groups rise from 0.8% / 20.4% (dropped datasets) to 42.7%–54.1%.
             </figcaption>
           </figure>
         </div>
@@ -341,8 +346,8 @@
           <article class="card">
             <h3>Code &amp; Math Failure Patterns</h3>
             <p>
-              <strong>Code:</strong> Syntax errors are 0.8%–2.0% and timeouts &le;0.6%; logical
-              <code>wrong answer</code> dominates (30.8% on E4B up to 47.1% on SmolLM2).
+              <strong>Code (GRPO 3k):</strong> Syntax errors are 0.8%–1.6% and timeouts &le;0.4%;
+              logical <code>wrong answer</code> dominates (31.6% on E4B up to 44.8% on SmolLM2).
             </p>
             <p>
               <strong>Math (1,500 pooled answers):</strong> SFT cuts no-answer failures

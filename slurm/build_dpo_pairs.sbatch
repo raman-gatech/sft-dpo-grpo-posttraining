@@ -4,8 +4,8 @@
 #   sbatch build_dpo_pairs.sbatch kodcode val   runs/dpo/gemma-e2b-kodcode/val_samples data/dpo/gemma-e2b-kodcode/val
 # The samples argument is a folder; every samples*.jsonl in it is used. Extra flags go to build_dpo_pairs.py.
 #SBATCH --job-name=dpopairs
-#SBATCH --output=/home/hice1/pvirupaksha3/scratch/cs7643-project/code/logs/%x-%j.out
-#SBATCH --error=/home/hice1/pvirupaksha3/scratch/cs7643-project/code/logs/%x-%j.err
+#SBATCH --output=logs/%x-%j.out
+#SBATCH --error=logs/%x-%j.err
 #SBATCH --account=coc
 #SBATCH --qos=coc-ice
 #SBATCH --partition=coc-cpu

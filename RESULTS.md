@@ -1,20 +1,16 @@
-# SFT baseline: results log
+# Experimental Results Ledger
 
-Rishikesh's part of the project (data splits, base models, SFT, and GRPO since Nov 26). Last updated Dec 1, 2026. The current datasets are KodCode (code) and math2 (Big-Math x NuminaMath); the OpenR1 and CodeContests sections below are the first attempt, kept as history.
-How to run everything is in [README.md](README.md); this file records what was run and what came out.
-Plain-language walkthrough of this run: https://claude.ai/artifact/9vAMHdbn5SUnZroum7tsL5 (source `Claude/sft-explainer.html`). Full layer-by-layer explainer down to the code: https://claude.ai/artifact/JyzmNCsNsN18kvDTyhY9z1 (source `Claude/milestone-deep-dive.html`). Team split agreed in `Project/Meetings/oct 21 granola.txt`. Results deck for a technical audience: https://claude.ai/artifact/925si1WnB92ihrFEHzmSiU.
+Detailed log of dataset construction, base/SFT baselines, pass@k signal diagnostics, and Stage-2 GRPO/DPO evaluations across the study. The active benchmarks are **KodCode (`kodcode`)** and **Big-Math $\times$ NuminaMath (`math2`)**; the earlier **OpenR1-Math** and **CodeContests** sections are preserved as historical motivation for the difficulty-matched dataset pivot. Usage instructions live in [README.md](README.md).
 
 ## Status
 
 | Item | State |
 |---|---|
-| Data splits | KodCode and math2, agreed by the team Nov 5-6. Copied to the shared ICE folder Nov 22. |
-| Baselines and SFT, 3 models x 2 domains | Done Nov 5; SmolLM2 rerun with LoRA Nov 24. Results in the KodCode, math2 and SmolLM2 LoRA sections below. |
-| Hand-off to Pranav (DPO) and Ram (GRPO) | Splits and all six SFT checkpoints copied Nov 22 to `/storage/ice-shared/cs7643/shared-group-project-data/sft-dpo-grpo/`, checked byte for byte against the originals. |
-| GRPO, 3 models x 2 domains | Done Nov 27 (3,000 problems per run). Results in the GRPO section below; team folder `grpo/` since Dec 1. Ram's first runs (cut at 6 h) are in `grpo-6h-limit/`. |
-| First datasets (OpenR1 math, CodeContests) | Done Oct 31, replaced Nov 5-6 as too hard: math B0 2.6%, B1 4.8%; code B0 0.0%, B1 0.6% pass@1. |
-
-The originals are in `~/scratch/cs7643-project/code/runs/` on ICE, which is purged at the end of the semester; the shared folder holds the copies the team uses.
+| Data splits | `kodcode` (11,311 train / 200 val / 500 test) and `math2` (10,000 train / 200 val / 500 test), seed `7643`, content-hashed in `manifest.json`. |
+| Baselines & LoRA SFT (3 models × 2 domains) | Completed for SmolLM2-1.7B (rerun with matched LoRA `r=64, alpha=128`), Gemma 4 E2B, and Gemma 4 E4B. |
+| Stage-2A Offline DPO (3 models × 2 domains) | Trained on the shared 3,000-prompt subset from identical merged SFT checkpoints; headline test accuracies tracked in `runs/dpo/reported_summary.json` (raw per-run JSON logs scheduled for export). |
+| Stage-2B Online GRPO (3 models × 2 domains) | 3,000-problem H200 runs recorded in `runs/grpo/`; initial 6-hour L40S runs recorded in `runs/grpo-6h-limit/`. |
+| Initial competition datasets (OpenR1-Math, CodeContests) | Replaced as too hard for 1.7B–4B models: math B0 2.6%, B1 4.8%; code B0 0.0%, B1 0.6% pass@1 (`0.2%–1.7%` pass@8). |
 
 ## Base model
 
@@ -282,10 +278,9 @@ Code was scored later with `code_eval.py` (see Code results).
 
 Lost SSH connections (VPN drops) did not affect any batch job.
 
-## Open items
+## Reproducibility & Methodological Notes
 
-1. **Hand-off.** Splits and SFT checkpoints are in the shared ICE folder (see the README). Pranav and Ram can read it and have write access to `dpo/` and `grpo/` (Nov 22). For anyone not on ICE, the six SFT adapters and the `math2`/`kodcode` splits are also in the private Hugging Face repo `cs-7643-alignment-project/sft-adapters` (uploaded Nov 29, same files and layout as the ICE folder, minus `training_args.bin`). The org's other two repos, `smollm2-1.7b-sft-math` and `smollm2-1.7b-sft-code`, hold the first datasets' SmolLM2 models; kept for the history, don't start from them.
-2. **SmolLM2 LoRA SFT rerun:** done Nov 24. DPO and GRPO on SmolLM2 should start from `sft/smollm2-lora-<domain>`. The old full fine-tunes were renamed `sft/DONT-USE-fullft-smollm2-<domain>` (Nov 25).
-3. **DPO, GRPO and the checkers should import `prompts.py`** so all methods use the same prompt and answer format.
-4. **Batched bf16 greedy decoding isn't bit-exact:** one of the first 200 answers changed between the 200- and 500-problem runs (B1 10 → 9 correct on those 200). Report the 500-problem numbers.
-5. **Still open from the Oct 21 meeting:** owner of the shared evaluation, the Piazza question on libraries vs. from-scratch, and the report split.
+1. **Shared prompt contract:** All stages (SFT, DPO, GRPO, and evaluations) import [prompts.py](prompts.py) so prompt templates, answer boxing, code-fence extraction, and `NEXT_PROBLEM` truncation stay identical.
+2. **Matched LoRA controls:** SmolLM2-1.7B was retrained with LoRA (`r=64, alpha=128`) so all three model families share identical trainable adapter structure in Stage 1 and Stage 2.
+3. **Batched bf16 decoding variance:** Batched bf16 greedy decoding is not strictly bit-exact across batch sizes (1 of 200 answers shifted between 200- and 500-problem checks); all headline figures report the full 500-problem evaluation runs.
+4. **Phase-1 GRPO diagnostic takeaway:** In the 3,000-problem H200 runs, KL stayed $\le 0.015$ (down to `0.0006` on SmolLM2 code), `num_iterations=1` meant PPO clipping was inactive, and 42.5%–68.8% of final groups had zero reward variance. Phase-2 extensions (`grpo_core.py`, DAPO/Dr. GRPO, active prompt mining, fractional unit-test rewards, `pass@k` scaling, and OOD transfer evaluation) directly address these bottlenecks.

@@ -7,6 +7,9 @@ import re
 
 SEED = 7643
 
+# Cutoff marker when a base or few-shot model starts generating a second math problem
+NEXT_PROBLEM = "\n\n\nSolve the following"
+
 # CodeContests language id for Python 3 (0 unknown, 1 Python 2, 2 C++, 3 Python 3, 4 Java)
 PYTHON3 = 3
 
@@ -92,3 +95,8 @@ def code_completion(code):
 def extract_code(completion):
     """The program a model wrote: everything before the closing fence."""
     return completion.split("```", 1)[0]
+
+
+def strip_next_problem(completion):
+    """Drop anything after a model starts hallucinating a follow-up math problem."""
+    return completion.split(NEXT_PROBLEM, 1)[0]
