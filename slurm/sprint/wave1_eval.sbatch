@@ -45,10 +45,14 @@ export HF_DATASETS_CACHE="$WORK/hf-datasets"
 echo "job=$SLURM_JOB_ID node=$(hostname) task=$TASK started=$(date -Is)"
 nvidia-smi --query-gpu=name,memory.total --format=csv
 
-# Helper: locate a Stage-2 adapter in TEAM_DIR/<method>/<name>[/adapter]
+# Helper: locate a Stage-2 adapter in TEAM_DIR/<method>/<name>[/adapter] (also tries without -lora for DPO)
 find_adapter() {
-  local method="$1" name="$2"
-  for cand in "$TEAM_DIR/$method/$name/adapter" "$TEAM_DIR/$method/$name"; do
+  local method="$1" name="$2" alt="${2/-lora/}"
+  for cand in \
+    "$TEAM_DIR/$method/$name/adapter" \
+    "$TEAM_DIR/$method/$name" \
+    "$TEAM_DIR/$method/$alt/adapter" \
+    "$TEAM_DIR/$method/$alt"; do
     if [ -f "$cand/adapter_config.json" ]; then
       echo "$cand"
       return 0

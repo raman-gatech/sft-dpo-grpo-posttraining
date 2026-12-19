@@ -96,11 +96,16 @@ esac
 
 python merge_adapter.py --base google/gemma-4-E4B --adapter "$TEAM_DIR/sft/gemma-e4b-kodcode" --out "$WORK/sft"
 
+# Train on node-local NVMe ($WORK/train) so intermediate checkpoints never hit shared scratch quota
 python train_grpo.py \
   --model "$WORK/sft" \
-  --output_dir "$RUN" \
+  --output_dir "$WORK/train" \
   --final_dir "$WORK/final" \
   "${COMMON[@]}" "${EXTRA[@]}"
+
+# Persist lightweight logs + final LoRA adapter (~560 MB) to scratch before evaluation
+cp -r "$WORK/train/adapter" "$RUN/"
+cp "$WORK/train/run_info.json" "$WORK/train/log_history.json" "$WORK/train/train_ids.json" "$RUN/"
 
 # Evaluate on all 500 held-out KodCode test problems
 python func_eval.py --reference --data kodcode --data_dir "$DATA_DIR" --out "$WORK/ref"

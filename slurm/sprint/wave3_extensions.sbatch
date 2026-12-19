@@ -62,11 +62,13 @@ case "$KEY" in
     # RLVR-v2 on math2 with Big-Math solve_rate curriculum filter [0.15, 0.85]
     python merge_adapter.py --base google/gemma-4-E4B --adapter "$TEAM_DIR/sft/gemma-e4b-math2" --out "$WORK/sft"
     python train_grpo.py \
-      --domain math2 --data_dir "$DATA_DIR" --model "$WORK/sft" --output_dir "$RUN" --final_dir "$WORK/final" \
+      --domain math2 --data_dir "$DATA_DIR" --model "$WORK/sft" --output_dir "$WORK/train" --final_dir "$WORK/final" \
       --train_rows 0 --min_solve_rate 0.15 --max_solve_rate 0.85 --epochs 1 --max_steps 900 --max_train_hours 7.5 \
       --batch_size 16 --grad_accum 4 --num_generations 8 --num_iterations "$RLVR_MU" \
       --loss_type "$RLVR_LOSS" --beta "$RLVR_BETA" --epsilon 0.2 --epsilon_high "$RLVR_EPS_HIGH" \
-      --mask_truncated_completions --lr 1e-5 --save_steps 100
+      --mask_truncated_completions --lr 1e-5 --save_steps 200
+    cp -r "$WORK/train/adapter" "$RUN/"
+    cp "$WORK/train/run_info.json" "$WORK/train/log_history.json" "$WORK/train/train_ids.json" "$RUN/"
     eval_math "$WORK/final" "$RUN/eval"
     ;;
 
@@ -74,10 +76,12 @@ case "$KEY" in
     # Legacy GRPO scale control on math2 (same step budget, unfiltered, beta=0.04, mu=1)
     python merge_adapter.py --base google/gemma-4-E4B --adapter "$TEAM_DIR/sft/gemma-e4b-math2" --out "$WORK/sft"
     python train_grpo.py \
-      --domain math2 --data_dir "$DATA_DIR" --model "$WORK/sft" --output_dir "$RUN" --final_dir "$WORK/final" \
+      --domain math2 --data_dir "$DATA_DIR" --model "$WORK/sft" --output_dir "$WORK/train" --final_dir "$WORK/final" \
       --train_rows 0 --epochs 1 --max_steps 900 --max_train_hours 7.5 \
       --batch_size 16 --grad_accum 4 --num_generations 8 --num_iterations 1 \
-      --loss_type grpo --beta 0.04 --epsilon 0.2 --lr 1e-5 --save_steps 100
+      --loss_type grpo --beta 0.04 --epsilon 0.2 --lr 1e-5 --save_steps 200
+    cp -r "$WORK/train/adapter" "$RUN/"
+    cp "$WORK/train/run_info.json" "$WORK/train/log_history.json" "$WORK/train/train_ids.json" "$RUN/"
     eval_math "$WORK/final" "$RUN/eval"
     ;;
 
@@ -85,11 +89,13 @@ case "$KEY" in
     # SmolLM2-1.7B RLVR-v2 with LoRA r=64 (paired with Full-FT below)
     python merge_adapter.py --base HuggingFaceTB/SmolLM2-1.7B --adapter "$TEAM_DIR/sft/smollm2-lora-kodcode" --out "$WORK/sft"
     python train_grpo.py \
-      --domain kodcode --data_dir "$DATA_DIR" --model "$WORK/sft" --output_dir "$RUN" --final_dir "$WORK/final" \
+      --domain kodcode --data_dir "$DATA_DIR" --model "$WORK/sft" --output_dir "$WORK/train" --final_dir "$WORK/final" \
       --train_rows 0 --epochs 1 --max_steps 1200 --max_train_hours 7.5 \
       --batch_size 16 --grad_accum 4 --num_generations 8 --num_iterations "$RLVR_MU" \
       --loss_type "$RLVR_LOSS" --beta "$RLVR_BETA" --epsilon 0.2 --epsilon_high "$RLVR_EPS_HIGH" \
-      --mask_truncated_completions --stop_at_fence --lora_r 64 --lr 5e-6 --save_steps 100 --workers 12
+      --mask_truncated_completions --stop_at_fence --lora_r 64 --lr 5e-6 --save_steps 200 --workers 12
+    cp -r "$WORK/train/adapter" "$RUN/"
+    cp "$WORK/train/run_info.json" "$WORK/train/log_history.json" "$WORK/train/train_ids.json" "$RUN/"
     eval_code "$WORK/final" "$RUN/eval"
     ;;
 
@@ -97,14 +103,13 @@ case "$KEY" in
     # SmolLM2-1.7B RLVR-v2 with FULL-PARAMETER RL (--lora_r 0) on identical prompts & steps
     python merge_adapter.py --base HuggingFaceTB/SmolLM2-1.7B --adapter "$TEAM_DIR/sft/smollm2-lora-kodcode" --out "$WORK/sft"
     python train_grpo.py \
-      --domain kodcode --data_dir "$DATA_DIR" --model "$WORK/sft" --output_dir "$RUN" --final_dir "$WORK/final" \
+      --domain kodcode --data_dir "$DATA_DIR" --model "$WORK/sft" --output_dir "$WORK/train" --final_dir "$WORK/final" \
       --train_rows 0 --epochs 1 --max_steps 1200 --max_train_hours 7.5 \
       --batch_size 16 --grad_accum 4 --num_generations 8 --num_iterations "$RLVR_MU" \
       --loss_type "$RLVR_LOSS" --beta "$RLVR_BETA" --epsilon 0.2 --epsilon_high "$RLVR_EPS_HIGH" \
-      --mask_truncated_completions --stop_at_fence --lora_r 0 --lr 2e-6 --save_steps 200 --workers 12
+      --mask_truncated_completions --stop_at_fence --lora_r 0 --lr 2e-6 --save_steps 9999 --workers 12
+    cp "$WORK/train/run_info.json" "$WORK/train/log_history.json" "$WORK/train/train_ids.json" "$RUN/"
     eval_code "$WORK/final" "$RUN/eval"
-    # Clean heavy intermediate full-FT checkpoints from scratch; keep final eval & logs
-    rm -rf "$RUN"/checkpoint-*
     ;;
 
   e4b_code_iter_dpo)
