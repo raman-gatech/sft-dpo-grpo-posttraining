@@ -16,7 +16,7 @@
 #SBATCH --exclude=atl1-1-03-004-21-0,atl1-1-03-010-30-0,atl1-1-03-011-28-0
 #SBATCH --mem=64G
 #SBATCH --cpus-per-task=12
-#SBATCH --time=9:00:00
+#SBATCH --time=7:30:00
 
 set -eo pipefail
 KEY="${1:?usage: sbatch slurm/sprint/wave3_extensions.sbatch KEY}"
@@ -63,7 +63,7 @@ case "$KEY" in
     python merge_adapter.py --base google/gemma-4-E4B --adapter "$TEAM_DIR/sft/gemma-e4b-math2" --out "$WORK/sft"
     python train_grpo.py \
       --domain math2 --data_dir "$DATA_DIR" --model "$WORK/sft" --output_dir "$WORK/train" --final_dir "$WORK/final" \
-      --train_rows 0 --min_solve_rate 0.15 --max_solve_rate 0.85 --epochs 1 --max_steps 900 --max_train_hours 7.5 \
+      --train_rows 0 --min_solve_rate 0.15 --max_solve_rate 0.85 --epochs 2 --max_steps 900 --max_train_hours 6.3 \
       --batch_size 16 --grad_accum 4 --num_generations 8 --num_iterations "$RLVR_MU" \
       --loss_type "$RLVR_LOSS" --beta "$RLVR_BETA" --epsilon 0.2 --epsilon_high "$RLVR_EPS_HIGH" \
       --mask_truncated_completions --lr 1e-5 --save_steps 200
@@ -73,11 +73,11 @@ case "$KEY" in
     ;;
 
   e4b_math_ctrl)
-    # Legacy GRPO scale control on math2 (same step budget, unfiltered, beta=0.04, mu=1)
+    # Legacy GRPO scale control on math2 (matched rollout budget, unfiltered, beta=0.04, mu=1)
     python merge_adapter.py --base google/gemma-4-E4B --adapter "$TEAM_DIR/sft/gemma-e4b-math2" --out "$WORK/sft"
     python train_grpo.py \
       --domain math2 --data_dir "$DATA_DIR" --model "$WORK/sft" --output_dir "$WORK/train" --final_dir "$WORK/final" \
-      --train_rows 0 --epochs 1 --max_steps 900 --max_train_hours 7.5 \
+      --train_rows 0 --epochs 2 --max_steps 450 --max_train_hours 6.3 \
       --batch_size 16 --grad_accum 4 --num_generations 8 --num_iterations 1 \
       --loss_type grpo --beta 0.04 --epsilon 0.2 --lr 1e-5 --save_steps 200
     cp -r "$WORK/train/adapter" "$RUN/"
@@ -90,8 +90,8 @@ case "$KEY" in
     python merge_adapter.py --base HuggingFaceTB/SmolLM2-1.7B --adapter "$TEAM_DIR/sft/smollm2-lora-kodcode" --out "$WORK/sft"
     python train_grpo.py \
       --domain kodcode --data_dir "$DATA_DIR" --model "$WORK/sft" --output_dir "$WORK/train" --final_dir "$WORK/final" \
-      --train_rows 0 --epochs 1 --max_steps 1200 --max_train_hours 7.5 \
-      --batch_size 16 --grad_accum 4 --num_generations 8 --num_iterations "$RLVR_MU" \
+      --train_rows 0 --epochs 2 --max_steps 1200 --max_train_hours 6.3 \
+      --batch_size 32 --grad_accum 2 --num_generations 8 --num_iterations "$RLVR_MU" \
       --loss_type "$RLVR_LOSS" --beta "$RLVR_BETA" --epsilon 0.2 --epsilon_high "$RLVR_EPS_HIGH" \
       --mask_truncated_completions --stop_at_fence --lora_r 64 --lr 5e-6 --save_steps 200 --workers 12
     cp -r "$WORK/train/adapter" "$RUN/"
@@ -104,8 +104,8 @@ case "$KEY" in
     python merge_adapter.py --base HuggingFaceTB/SmolLM2-1.7B --adapter "$TEAM_DIR/sft/smollm2-lora-kodcode" --out "$WORK/sft"
     python train_grpo.py \
       --domain kodcode --data_dir "$DATA_DIR" --model "$WORK/sft" --output_dir "$WORK/train" --final_dir "$WORK/final" \
-      --train_rows 0 --epochs 1 --max_steps 1200 --max_train_hours 7.5 \
-      --batch_size 16 --grad_accum 4 --num_generations 8 --num_iterations "$RLVR_MU" \
+      --train_rows 0 --epochs 2 --max_steps 1200 --max_train_hours 6.3 \
+      --batch_size 32 --grad_accum 2 --num_generations 8 --num_iterations "$RLVR_MU" \
       --loss_type "$RLVR_LOSS" --beta "$RLVR_BETA" --epsilon 0.2 --epsilon_high "$RLVR_EPS_HIGH" \
       --mask_truncated_completions --stop_at_fence --lora_r 0 --lr 2e-6 --save_steps 9999 --workers 12
     cp "$WORK/train/run_info.json" "$WORK/train/log_history.json" "$WORK/train/train_ids.json" "$RUN/"
