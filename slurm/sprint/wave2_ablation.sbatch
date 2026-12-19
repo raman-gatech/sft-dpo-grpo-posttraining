@@ -13,8 +13,10 @@
 #SBATCH --job-name=w2-rlvr
 #SBATCH --output=logs/%x-%j.out
 #SBATCH --error=logs/%x-%j.err
+#SBATCH --partition=ice-gpu,coc-gpu
+#SBATCH --qos=coc-ice
 #SBATCH --gres=gpu:1
-#SBATCH -C "H200|H100"
+#SBATCH -C "H200|H100|A100-80GB"
 #SBATCH --exclude=atl1-1-03-004-21-0,atl1-1-03-010-30-0,atl1-1-03-011-28-0
 #SBATCH --mem=64G
 #SBATCH --cpus-per-task=12
@@ -39,6 +41,7 @@ ACTIVE_IDS="$OUT_ROOT/active/e4b_kodcode_active_ids.json"
 WORK="${TMPDIR:-/tmp}/w2-$KEY-$SLURM_JOB_ID"
 mkdir -p "$WORK" "$RUN"
 trap 'rm -rf "$WORK"' EXIT
+export HF_DATASETS_CACHE="$WORK/hf-datasets"
 
 echo "job=$SLURM_JOB_ID node=$(hostname) key=$KEY started=$(date -Is)"
 nvidia-smi --query-gpu=name,memory.total --format=csv

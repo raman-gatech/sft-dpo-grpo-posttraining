@@ -10,8 +10,10 @@
 #SBATCH --job-name=w4-final
 #SBATCH --output=logs/%x-%j.out
 #SBATCH --error=logs/%x-%j.err
+#SBATCH --partition=ice-gpu,coc-gpu
+#SBATCH --qos=coc-ice
 #SBATCH --gres=gpu:1
-#SBATCH -C "H200|H100"
+#SBATCH -C "H200|H100|A100-80GB"
 #SBATCH --exclude=atl1-1-03-004-21-0,atl1-1-03-010-30-0,atl1-1-03-011-28-0
 #SBATCH --mem=64G
 #SBATCH --cpus-per-task=12
@@ -34,6 +36,7 @@ OUT_ROOT="${OUT_ROOT:-$HOME/scratch/rlvr-v2}"
 WORK="${TMPDIR:-/tmp}/w4-$SLURM_JOB_ID"
 mkdir -p "$WORK"
 trap 'rm -rf "$WORK"' EXIT
+export HF_DATASETS_CACHE="$WORK/hf-datasets"
 
 nvidia-smi --query-gpu=name,memory.total --format=csv
 

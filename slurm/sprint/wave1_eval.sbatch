@@ -12,6 +12,8 @@
 #SBATCH --job-name=w1-eval
 #SBATCH --output=logs/%x-%j.out
 #SBATCH --error=logs/%x-%j.err
+#SBATCH --partition=ice-gpu,coc-gpu
+#SBATCH --qos=coc-ice
 #SBATCH --gres=gpu:1
 #SBATCH -C "H200|H100|A100-80GB"
 #SBATCH --exclude=atl1-1-03-004-21-0,atl1-1-03-010-30-0,atl1-1-03-011-28-0
@@ -38,6 +40,7 @@ mkdir -p "$OUT"
 WORK="${TMPDIR:-/tmp}/w1-$TASK-$SLURM_JOB_ID"
 mkdir -p "$WORK"
 trap 'rm -rf "$WORK"' EXIT
+export HF_DATASETS_CACHE="$WORK/hf-datasets"
 
 echo "job=$SLURM_JOB_ID node=$(hostname) task=$TASK started=$(date -Is)"
 nvidia-smi --query-gpu=name,memory.total --format=csv
