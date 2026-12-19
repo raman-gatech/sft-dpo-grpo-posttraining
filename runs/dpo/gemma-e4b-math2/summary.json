@@ -1,0 +1,7 @@
+{
+  "model": "/tmp/dpo-eval-7480605/model",
+  "split": "test",
+  "n": 500,
+  "fewshot": 0,
+  "accuracy": 0.468
+}

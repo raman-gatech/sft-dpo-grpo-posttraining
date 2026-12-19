@@ -8,7 +8,7 @@ Detailed log of dataset construction, base/SFT baselines, pass@k signal diagnost
 |---|---|
 | Data splits | `kodcode` (11,311 train / 200 val / 500 test) and `math2` (10,000 train / 200 val / 500 test), seed `7643`, content-hashed in `manifest.json`. |
 | Baselines & LoRA SFT (3 models × 2 domains) | Completed for SmolLM2-1.7B (rerun with matched LoRA `r=64, alpha=128`), Gemma 4 E2B, and Gemma 4 E4B. |
-| Stage-2A Offline DPO (3 models × 2 domains) | Trained on the shared 3,000-prompt subset from identical merged SFT checkpoints; headline test accuracies tracked in `runs/dpo/reported_summary.json` (raw per-run JSON logs scheduled for export). |
+| Stage-2A Offline DPO (3 models × 2 domains) | Trained on the shared 3,000-prompt subset from identical merged SFT checkpoints; raw per-run `summary.json`, `run_info.json`, `log_history.json`, and pair stats committed in `runs/dpo/`. |
 | Stage-2B Online GRPO (3 models × 2 domains) | 3,000-problem H200 runs recorded in `runs/grpo/`; initial 6-hour L40S runs recorded in `runs/grpo-6h-limit/`. |
 | Initial competition datasets (OpenR1-Math, CodeContests) | Replaced as too hard for 1.7B–4B models: math B0 2.6%, B1 4.8%; code B0 0.0%, B1 0.6% pass@1 (`0.2%–1.7%` pass@8). |
 

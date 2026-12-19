@@ -1,0 +1,61 @@
+{
+  "args": {
+    "base": "google/gemma-4-E2B",
+    "sft_adapter": "/storage/ice-shared/cs7643/shared-group-project-data/sft-dpo-grpo/sft/gemma-e2b-kodcode",
+    "model": null,
+    "domain": "kodcode",
+    "train_pairs": "data/dpo/gemma-e2b-kodcode/train.jsonl",
+    "val_pairs": "data/dpo/gemma-e2b-kodcode/val.jsonl",
+    "output_dir": "runs/dpo/gemma-e2b-kodcode-lr3e-6",
+    "beta": 0.1,
+    "lr": 3e-06,
+    "epochs": 1,
+    "batch_size": 2,
+    "grad_accum": 8,
+    "max_length": null,
+    "lora_r": 64,
+    "lora_alpha": null,
+    "lora_dropout": 0.05,
+    "lora_targets": null,
+    "max_train_rows": null,
+    "max_steps": -1,
+    "save_merged": false,
+    "no_bf16": false
+  },
+  "max_length_used": 2048,
+  "pairs_dropped_too_long": {
+    "train": 0,
+    "validation": 0
+  },
+  "train_pairs": 1366,
+  "val_pairs": 76,
+  "train_loss": 0.6922316863093265,
+  "eval": {
+    "eval_loss": 0.6928756237030029,
+    "eval_runtime": 11.6214,
+    "eval_samples_per_second": 6.54,
+    "eval_steps_per_second": 3.27,
+    "eval_entropy": 0.19556406669710813,
+    "eval_num_tokens": 1274809.0,
+    "eval_logits/chosen": -12.515124774050866,
+    "eval_logits/rejected": -12.153758213406208,
+    "eval_mean_token_accuracy": 0.9599964179490742,
+    "eval_rewards/chosen": -0.009125775570665658,
+    "eval_rewards/rejected": -0.010190018201491943,
+    "eval_rewards/accuracies": 0.5,
+    "eval_rewards/margins": 0.0010642429911776592,
+    "eval_logps/chosen": -20.925302831750166,
+    "eval_logps/rejected": -30.054208592364663,
+    "epoch": 1.0
+  },
+  "steps": 86,
+  "minutes": 9.3,
+  "peak_gpu_gb": 13.1,
+  "device": "NVIDIA L40S",
+  "versions": {
+    "torch": "2.14.0+cu126",
+    "transformers": "5.22.0",
+    "trl": "1.17.0",
+    "peft": "0.21.2"
+  }
+}

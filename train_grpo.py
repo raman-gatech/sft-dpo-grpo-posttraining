@@ -268,7 +268,7 @@ def main():
     p.add_argument("--top_p", type=float, default=0.95)
     p.add_argument("--max_completion_length", type=int, help="default: 768 for math2, 512 for kodcode")
     p.add_argument("--stop_at_fence", action="store_true",
-                   help="stop kodcode rollouts at closing ``` fence (JSON-safe generation_kwargs; verify with SMOKE=1)")
+                   help="stop kodcode rollouts at closing ``` fence token (adds ``` token id to eos_token_id)")
     p.add_argument("--code_reward_mode", choices=["binary", "fractional"], default="binary",
                    help="binary (0/1 pass@1) or fractional (partial unit-test pass rate)")
     p.add_argument("--lora_r", type=int, default=64, help="LoRA rank; 0 = full-parameter RL")
@@ -375,8 +375,6 @@ def main():
         cfg_kwargs["mask_truncated_completions"] = True
     if args.generation_batch_size is not None and "generation_batch_size" in grpo_params:
         cfg_kwargs["generation_batch_size"] = args.generation_batch_size
-    if args.domain == "kodcode" and args.stop_at_fence and "generation_kwargs" in grpo_params:
-        cfg_kwargs["generation_kwargs"] = {"stop_strings": ["```"]}
     if args.use_vllm and "use_vllm" in grpo_params:
         cfg_kwargs["use_vllm"] = True
         if "vllm_mode" in grpo_params:
@@ -395,6 +393,21 @@ def main():
         peft_config=peft_config,
         callbacks=callbacks,
     )
+    if args.domain == "kodcode" and args.stop_at_fence:
+        fence_ids = tok.encode("```", add_special_tokens=False)
+        if len(fence_ids) == 1:
+            fid = fence_ids[0]
+            base_eos = trainer.generation_config.eos_token_id
+            eos_list = list(base_eos) if isinstance(base_eos, (list, tuple)) else ([base_eos] if base_eos is not None else [])
+            if fid not in eos_list:
+                eos_list.append(fid)
+            trainer.generation_config.eos_token_id = eos_list
+            if hasattr(trainer, "eos_token_ids") and trainer.eos_token_ids is not None:
+                t_eos = list(trainer.eos_token_ids) if isinstance(trainer.eos_token_ids, (list, tuple)) else [trainer.eos_token_ids]
+                if fid not in t_eos:
+                    t_eos.append(fid)
+                trainer.eos_token_ids = t_eos
+            print(f"[stop_at_fence] Added closing fence token id {fid} to eos_token_id={eos_list}", flush=True)
     if peft_config is not None:
         trainer.model.print_trainable_parameters()
 

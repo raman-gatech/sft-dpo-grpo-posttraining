@@ -39,8 +39,9 @@ def load_json(rel_path: str) -> dict:
 
 
 def load_dpo_accuracy(domain: str, model_key: str, grpo_prefix: str) -> float:
-    """Prefer raw runs/dpo/<prefix>-<domain>/summary.json if exported; fallback to reported_summary.json."""
+    """Prefer raw runs/dpo/<model>-<domain>/summary.json; fallback to reported_summary.json."""
     for cand in (
+        ROOT / f"runs/dpo/{model_key}-{domain}/summary.json",
         ROOT / f"runs/dpo/{grpo_prefix}-{domain}/eval/summary.json",
         ROOT / f"runs/dpo/{grpo_prefix}-{domain}/eval/quick_eval/summary.json",
         ROOT / f"runs/dpo/{grpo_prefix}-{domain}/summary.json",

@@ -1,0 +1,22 @@
+{
+  "domain": "math2",
+  "split": "val",
+  "problems_sampled": 200,
+  "samples_per_problem": {
+    "8": 200
+  },
+  "problems_all_right": 1,
+  "problems_all_wrong": 112,
+  "problems_mixed": 87,
+  "mixed_share": 0.435,
+  "pairs": 87,
+  "pairs_per_problem": 1,
+  "sample_pass_rate": 0.150625,
+  "verdicts_of_distinct_samples": {
+    "wrong": 1359,
+    "passed": 241
+  },
+  "mean_chars_chosen": 823.1379310344828,
+  "mean_chars_rejected": 763.4022988505748,
+  "rejected_unfinished_share": 0.022988505747126436
+}

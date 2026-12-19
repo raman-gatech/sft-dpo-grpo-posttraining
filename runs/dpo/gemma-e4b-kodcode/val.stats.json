@@ -1,0 +1,25 @@
+{
+  "domain": "kodcode",
+  "split": "val",
+  "problems_sampled": 200,
+  "samples_per_problem": {
+    "8": 200
+  },
+  "problems_all_right": 68,
+  "problems_all_wrong": 54,
+  "problems_mixed": 78,
+  "mixed_share": 0.39,
+  "pairs": 78,
+  "pairs_per_problem": 1,
+  "sample_pass_rate": 0.5256154357950765,
+  "verdicts_of_distinct_samples": {
+    "passed": 790,
+    "wrong answer": 585,
+    "runtime error": 105,
+    "syntax error": 18,
+    "timeout": 5
+  },
+  "mean_chars_chosen": 645.4358974358975,
+  "mean_chars_rejected": 689.3205128205128,
+  "rejected_unfinished_share": 0.0
+}

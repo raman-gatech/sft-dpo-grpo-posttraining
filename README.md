@@ -13,7 +13,7 @@ Every DPO and GRPO run starts from the exact same merged LoRA SFT checkpoint ($\
 
 ## Headline Results (500 Held-Out Test Problems / Domain)
 
-Math reports final-answer accuracy (`math-verify`); code reports `pass@1` (passing all unit tests in a resource-limited subprocess with a 20s / 2 GB limit). Base, SFT, and GRPO numbers load directly from committed JSON summaries in `runs/`; DPO numbers are recorded in [runs/dpo/reported_summary.json](runs/dpo/reported_summary.json) pending export of raw per-run DPO logs.
+Math reports final-answer accuracy (`math-verify`); code reports `pass@1` (passing all unit tests in a resource-limited subprocess with a 20s / 2 GB limit). Every cell across Base, LoRA SFT, LoRA DPO, and LoRA GRPO loads directly from raw committed JSON summaries in `runs/`.
 
 | Model | Domain | Base | LoRA SFT | LoRA DPO | LoRA GRPO (3k) | DPO $-$ SFT | GRPO $-$ SFT |
 |---|---|---:|---:|---:|---:|---:|---:|

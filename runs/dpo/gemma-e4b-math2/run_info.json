@@ -1,0 +1,62 @@
+{
+  "args": {
+    "base": "google/gemma-4-E4B",
+    "sft_adapter": "/storage/ice-shared/cs7643/shared-group-project-data/sft-dpo-grpo/sft/gemma-e4b-math2",
+    "model": null,
+    "domain": "math2",
+    "train_pairs": "data/dpo/gemma-e4b-math2/train.jsonl",
+    "val_pairs": "data/dpo/gemma-e4b-math2/val.jsonl",
+    "output_dir": "runs/dpo/gemma-e4b-math2-lr3e-6",
+    "beta": 0.1,
+    "lr": 3e-06,
+    "epochs": 1,
+    "batch_size": 2,
+    "grad_accum": 8,
+    "max_length": null,
+    "save_steps": 0,
+    "lora_r": 64,
+    "lora_alpha": null,
+    "lora_dropout": 0.05,
+    "lora_targets": null,
+    "max_train_rows": null,
+    "max_steps": -1,
+    "save_merged": false,
+    "no_bf16": false
+  },
+  "max_length_used": 1024,
+  "pairs_dropped_too_long": {
+    "train": 0,
+    "validation": 0
+  },
+  "train_pairs": 1687,
+  "val_pairs": 105,
+  "train_loss": 0.6640125484961383,
+  "eval": {
+    "eval_loss": 0.646835446357727,
+    "eval_runtime": 20.8147,
+    "eval_samples_per_second": 5.045,
+    "eval_steps_per_second": 2.546,
+    "eval_entropy": 0.37063993148083957,
+    "eval_num_tokens": 1265907.0,
+    "eval_logits/chosen": -10.518683217136399,
+    "eval_logits/rejected": -10.17534201181219,
+    "eval_mean_token_accuracy": 0.9199418155652173,
+    "eval_rewards/chosen": -0.3866733218420227,
+    "eval_rewards/rejected": -0.5118880575557925,
+    "eval_rewards/accuracies": 0.6886792452830188,
+    "eval_rewards/margins": 0.12521473669780875,
+    "eval_logps/chosen": -63.10904582041614,
+    "eval_logps/rejected": -70.11189377982662,
+    "epoch": 1.0
+  },
+  "steps": 106,
+  "minutes": 15.2,
+  "peak_gpu_gb": 19.0,
+  "device": "NVIDIA L40S",
+  "versions": {
+    "torch": "2.14.0+cu126",
+    "transformers": "5.22.0",
+    "trl": "1.17.0",
+    "peft": "0.21.2"
+  }
+}

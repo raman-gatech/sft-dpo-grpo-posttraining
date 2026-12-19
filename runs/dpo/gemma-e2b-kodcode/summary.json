@@ -1,0 +1,27 @@
+{
+  "model": "/tmp/dpo-eval-7480604/model",
+  "data": "kodcode",
+  "n": 499,
+  "accuracy": 0.4909819639278557,
+  "verdicts": {
+    "passed": 245,
+    "wrong answer": 217,
+    "runtime error": 28,
+    "syntax error": 6,
+    "timeout": 3
+  },
+  "accuracy_by_difficulty": {
+    "easy": {
+      "n": 338,
+      "accuracy": 0.5532544378698225
+    },
+    "hard": {
+      "n": 70,
+      "accuracy": 0.3142857142857143
+    },
+    "medium": {
+      "n": 91,
+      "accuracy": 0.3956043956043956
+    }
+  }
+}
