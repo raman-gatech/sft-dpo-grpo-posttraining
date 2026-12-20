@@ -324,8 +324,8 @@ def main():
             task_type="CAUSAL_LM",
         )
     else:
-        # Full-parameter RLVR (weights in bf16/fp32 under bf16 autocast)
-        model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.bfloat16)
+        # Full-parameter RLVR: fp32 master weights + bf16 autocast prevents bf16 rounding underflow at small lr
+        model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.float32)
         resolved_targets = None
         peft_config = None
 

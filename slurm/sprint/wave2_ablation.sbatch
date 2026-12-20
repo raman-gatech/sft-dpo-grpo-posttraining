@@ -87,6 +87,15 @@ case "$KEY" in
     EXTRA=(--loss_type dapo --beta 0.0 --num_iterations 2 --max_steps 1200 --epsilon 0.2 --epsilon_high 0.28
            --mask_truncated_completions --lr 5e-6 --code_reward_mode fractional)
     ;;
+  F_drgrpo_dense)
+    # Synthesis of B_drgrpo (64.0%, Easy stability) + E_dense (52.7% signal, 50.0% Hard)
+    EXTRA=(--loss_type dr_grpo --beta 0.005 --num_iterations 1 --max_steps 600 --lr 5e-6 --code_reward_mode fractional)
+    ;;
+  G_dapo_kl)
+    # Isolates whether C_dapo Easy regression came from beta=0.0 vs DAPO/mu=2 itself
+    EXTRA=(--loss_type dapo --beta 0.005 --num_iterations 2 --max_steps 1200 --epsilon 0.2 --epsilon_high 0.28
+           --mask_truncated_completions --lr 5e-6 --code_reward_mode binary)
+    ;;
   *)
     echo "Unknown Wave 2 key: $KEY" >&2
     exit 2
