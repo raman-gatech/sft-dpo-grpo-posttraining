@@ -43,10 +43,17 @@ nvidia-smi --query-gpu=name,memory.total --format=csv
 case "$MODE" in
   eval_adapter)
     BASE="${2:?BASE}" SFT_NAME="${3:?SFT_NAME}" DOMAIN="${4:?kodcode|math2}" ADAPTER="${5:?ADAPTER_DIR}" TAG="${6:?TAG}"
+    EXTRA_ADAPTER="${7:-}"
     OUT="$OUT_ROOT/wave4/$TAG"
     mkdir -p "$OUT"
 
-    python merge_dpo.py --base "$BASE" --sft_adapter "$TEAM_DIR/sft/$SFT_NAME" --dpo_adapter "$ADAPTER" --out "$WORK/model"
+    if [ -n "$EXTRA_ADAPTER" ]; then
+      python merge_dpo.py --base "$BASE" --sft_adapter "$TEAM_DIR/sft/$SFT_NAME" --dpo_adapter "$ADAPTER" --out "$WORK/mid"
+      python merge_dpo.py --model "$WORK/mid" --dpo_adapter "$EXTRA_ADAPTER" --out "$WORK/model"
+      rm -rf "$WORK/mid"
+    else
+      python merge_dpo.py --base "$BASE" --sft_adapter "$TEAM_DIR/sft/$SFT_NAME" --dpo_adapter "$ADAPTER" --out "$WORK/model"
+    fi
 
     if [ "$DOMAIN" = "kodcode" ]; then
       python func_eval.py --reference --data kodcode --data_dir "$DATA_DIR" --out "$WORK/ref"
@@ -84,6 +91,11 @@ case "$MODE" in
     python train_grpo.py --domain kodcode --data_dir "$DATA_DIR" --model "$WORK/sft" \
       --output_dir "$OUT/p2_bs16_stop" --train_rows 160 --max_steps 10 --save_steps 999 \
       --batch_size 16 --grad_accum 4 --num_generations 8 --stop_at_fence --no_merge --workers 12
+
+    echo "=== Profile 3: Phase-2 saturated (bs=32, ga=2, stop_at_fence) ==="
+    python train_grpo.py --domain kodcode --data_dir "$DATA_DIR" --model "$WORK/sft" \
+      --output_dir "$OUT/p3_bs32_stop" --train_rows 160 --max_steps 10 --save_steps 999 \
+      --batch_size 32 --grad_accum 2 --num_generations 8 --stop_at_fence --no_merge --workers 12
 
     if python -c "import importlib.util, sys; sys.exit(0 if importlib.util.find_spec('vllm') else 1)"; then
       echo "=== Profile 3: Phase-2 + vLLM colocate ==="
