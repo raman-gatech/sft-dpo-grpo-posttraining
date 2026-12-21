@@ -1,0 +1,6 @@
+{
+  "model": "/tmp/w4-7858237/model",
+  "benchmark": "gsm8k",
+  "n": 500,
+  "accuracy": 0.764
+}

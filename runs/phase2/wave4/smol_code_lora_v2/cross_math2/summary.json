@@ -1,0 +1,7 @@
+{
+  "model": "/tmp/w4-7858238/model",
+  "split": "test",
+  "n": 250,
+  "fewshot": 0,
+  "accuracy": 0.228
+}

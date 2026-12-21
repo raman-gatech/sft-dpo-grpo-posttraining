@@ -1,0 +1,27 @@
+{
+  "model": "/tmp/w4-7858237/model",
+  "data": "kodcode",
+  "n": 250,
+  "accuracy": 0.428,
+  "verdicts": {
+    "passed": 107,
+    "wrong answer": 85,
+    "runtime error": 46,
+    "syntax error": 8,
+    "timeout": 4
+  },
+  "accuracy_by_difficulty": {
+    "easy": {
+      "n": 160,
+      "accuracy": 0.50625
+    },
+    "hard": {
+      "n": 38,
+      "accuracy": 0.3157894736842105
+    },
+    "medium": {
+      "n": 52,
+      "accuracy": 0.2692307692307692
+    }
+  }
+}

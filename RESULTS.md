@@ -284,3 +284,77 @@ Lost SSH connections (VPN drops) did not affect any batch job.
 2. **Matched LoRA controls:** SmolLM2-1.7B was retrained with LoRA (`r=64, alpha=128`) so all three model families share identical trainable adapter structure in Stage 1 and Stage 2.
 3. **Batched bf16 decoding variance:** Batched bf16 greedy decoding is not strictly bit-exact across batch sizes (1 of 200 answers shifted between 200- and 500-problem checks); all headline figures report the full 500-problem evaluation runs.
 4. **Phase-1 GRPO diagnostic takeaway:** In the 3,000-problem H200 runs, KL stayed $\le 0.015$ (down to `0.0006` on SmolLM2 code), `num_iterations=1` meant PPO clipping was inactive, and 42.5%–68.8% of final groups had zero reward variance. Phase-2 extensions (`grpo_core.py`, DAPO/Dr. GRPO, active prompt mining, fractional unit-test rewards, `pass@k` scaling, and OOD transfer evaluation) directly address these bottlenecks.
+
+---
+
+## Phase-2 RLVR v2 Extension Ledger (Dec 19–21, 2026)
+
+All Phase-2 jobs ran on PACE ICE (`--qos=coc-ice`, H100/A100 80GB, `HF_HUB_OFFLINE=1`) using the upgraded pipeline (`train_grpo.py`, `grpo_core.py`, `ood_eval.py`, `func_eval.py --n_samples`, `quick_eval.py --n_samples`). Lightweight JSON artifacts (`summary.json`, `run_info.json`, `log_history.json`, `per_problem.json`, `train_ids.json`, `pairs.stats.json`) are committed under `runs/phase2/`; charts are generated reproducibly by `scripts/plot_phase2.py` into `figures/phase2/fig5..fig8.png`.
+
+### Wave 2 — Controlled 6-Way RLVR Ablation Ladder (Gemma 4 E4B, `kodcode`, `n=500` greedy)
+
+Starting from the exact same merged SFT checkpoint (`61.9%`, Hard `41.4%`), 6k prompts, `G=8`, `lr=3e-6`, `stop_at_fence=True`:
+
+| Run | Job ID | Loss & Settings | Overall | Easy | Med | Hard | Steps | Active Groups | Final KL | Syntax Err |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `A_scale` | `7841182` | Legacy GRPO ($\beta=0.04, \mu=1$, binary) | 61.60% | 67.8% | 54.9% | 40.8% | 280 | 42.0% | 0.0031 | 4 |
+| **`B_drgrpo`** | `7841183` | **Dr. GRPO ($\beta=0.005, \mu=1$, binary)** | **64.00%** | **70.1%** | 53.8% | 47.9% | 452 | 41.5% | 0.0105 | 2 |
+| `C_dapo` | `7841184` | DAPO + Clip-Higher `0.28` ($\beta=0.0, \mu=2$, binary) | 60.72% | 64.8% | 54.9% | 48.6% | 439 | 41.4% | 0.0000 | 3 |
+| **`G_dapo_kl`** | `7848720` | **DAPO + Clip-Higher `0.28` ($\beta=0.005, \mu=2$, binary)** | **63.93%** | 69.5% | 53.8% | **50.0%** | 735 | 41.2% | 0.0197 | 3 |
+| `E_dense` | `7841185` | DAPO ($\beta=0.0, \mu=2$) + Fractional `pytest` | 60.52% | 65.7% | 49.5% | **50.0%** | 466 | 52.7% | 0.0000 | 3 |
+| `F_drgrpo_dense` | `7848719` | Dr. GRPO ($\beta=0.005, \mu=1$) + Fractional `pytest` | 61.20% | 66.6% | 51.6% | 47.9% | 483 | 52.7% | 0.0131 | 2 |
+
+Exact paired McNemar checks (on local `outputs.jsonl`):
+- `B_drgrpo` vs. `A_scale`: `64.00%` vs. `61.60%` (`+2.40 pts`, `+32 / -20`, $p = 0.1263$).
+- `G_dapo_kl` vs. `C_dapo` (isolating $\beta=0.005$ vs. $\beta=0.0$): `63.93%` vs. `60.72%` (`+3.21 pts`, `+45 / -29`, $p = 0.0805$).
+- `B_drgrpo` vs. `F_drgrpo_dense` (isolating binary vs. fractional reward): `64.00%` vs. `61.20%` (`+2.80 pts`, `+30 / -16`, $p = 0.0541$).
+
+### Wave 3 — Curriculum Math, LoRA vs. Full-FT RLVR & Iterative Online DPO
+
+| Experiment | Job ID | Setup | Test Acc. | Breakdown / Notes | Paired Exact McNemar |
+|---|---|---|---:|---|---|
+| **`e4b_math_v2`** | `7848721` | Gemma 4 E4B `math2`, Dr. GRPO ($\beta=0.005$), Big-Math `solve_rate ∈ [0.15, 0.85]` | **48.40%** | 337 steps, **69.9% active signal**, `kl=0.0596`, `rew 0.318→0.398` | vs. `e4b_math_ctrl`: `+2.40 pts` (`+57/-45`, $p=0.2760$) |
+| `e4b_math_ctrl` | `7848722` | Gemma 4 E4B `math2`, Legacy GRPO ($\beta=0.04$), unfiltered | 46.00% | Control baseline (`-0.8` vs. SFT `46.8%`) | — |
+| `smol_code_lora_v2` | `7848723` | SmolLM2-1.7B `kodcode`, Dr. GRPO LoRA `r=64` | 47.00% | `E=53.3 / M=34.1 / H=33.8` (4h23m H100) | vs. Full-FT: `-0.40 pts` (`+26/-28`, $p=0.8919$) |
+| `smol_code_fullft_v2` | `7848724` | SmolLM2-1.7B `kodcode`, Dr. GRPO Full-FT (`--lora_r 0`, fp32 master + bf16, `lr=2e-6`) | **47.40%** | `E=55.6 / M=31.9 / H=28.2` (5h15m H100; LoRA wins Hard by `+5.6 pts`) | Tied overall ($p=0.8919$) |
+| `e4b_code_iter_dpo` R1 | `7848725` | Gemma 4 E4B `kodcode`, Iterative Online DPO Round 1 (1,392 fresh pairs from SFT) | 62.53% | `E=69.5 / M=52.7 / H=42.9` | R2 vs. R1: `0.00 pts` (`+9/-9`, $p=1.000$) |
+| `e4b_code_iter_dpo` R2 | `7848725` | Gemma 4 E4B `kodcode`, Iterative Online DPO Round 2 (1,371 fresh pairs from R1) | 62.40% | `E=69.2 / M=51.6 / H=43.7` | `B_drgrpo` vs. R2: `+1.60 pts` (`+27/-19`, $p=0.302$) |
+
+### Waves 1 & 4 — `pass@k` Scaling (`n=200, k=32`), OOD Generalization & Cross-Domain Forgetting
+
+#### Gemma 4 E4B — Code Models (`kodcode` `pass@k`, HumanEval `n=164`, MBPP `n=257`, Cross `math2` `n=250`)
+
+| Model | `pass@1` | `pass@4` | `pass@8` | `pass@16` | `pass@32` | Hard `@1` → `@32` | Uniq Ratio | HumanEval | MBPP | Cross `math2` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Base | 42.47% | 61.57% | 69.39% | 76.52% | 82.50% | 30.90% → 77.78% | 0.790 | 48.17% | 51.36% | 42.00% |
+| LoRA SFT | 58.95% | 75.90% | 81.15% | 84.53% | 86.50% | 41.90% → 77.78% | 0.905 | 55.49% | 52.92% | 40.40% |
+| `B_drgrpo` | 62.39% | **76.31%** | 79.98% | 82.74% | 85.00% | **47.92%** → 77.78% | 0.856 | 53.66% | **55.25%** | **44.00%** |
+| `G_dapo_kl` | **62.83%** | 75.16% | 79.53% | 83.23% | 86.50% | 45.72% → **85.19%** | 0.866 | **58.54%** | 52.92% | 41.20% |
+| `IterDPO_R2` | 59.03% | 75.42% | 80.94% | **84.98%** | **88.00%** | 40.39% → 81.48% | 0.902 | 54.27% | 51.36% | 40.80% |
+
+#### Gemma 4 E4B — Math Models (`math2` `pass@k`, GSM8K `n=500`, MATH-500 `n=500`, Cross `kodcode` `n=250`)
+
+| Model | `pass@1` | `pass@4` | `pass@8` | `pass@16` | `pass@32` | GSM8K | MATH-500 | Cross `kodcode` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Base | 35.09% | 56.71% | 66.02% | 73.86% | 80.00% | 55.00% | 26.20% | 50.80% |
+| LoRA SFT | 41.33% | 61.89% | 70.50% | 77.03% | 81.50% | 74.60% | 28.00% | 45.20% |
+| **`e4b_math_v2`** | **45.97%** | **64.67%** | **71.74%** | **77.38%** | **82.00%** | **76.40%** | **33.00%** ($p=0.0124^*$) | 42.80% |
+
+- Paired exact McNemar on **MATH-500**: `e4b_math_v2` vs. SFT is **+5.00 pts** (`+59 / -34`, $p = 0.0124$); vs. Base is **+6.80 pts** (`+60 / -26`, $p = 0.0003$).
+- Paired exact McNemar on **HumanEval**: `G_dapo_kl` vs. Base is **+10.37 pts** (`+30 / -13`, $p = 0.0137$); vs. SFT is **+3.05 pts** (`+20 / -15`, $p = 0.4996$).
+
+#### SmolLM2-1.7B — Code Models (`kodcode` `pass@k` `n=200, k=32` & Wave-4 OOD)
+
+| Model | `pass@1` | `pass@4` | `pass@8` | `pass@16` | `pass@32` | Uniq Ratio | HumanEval | MBPP | Cross `math2` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Base | 21.84% | 38.93% | 47.06% | 55.08% | 63.00% | 0.870 | — | — | — |
+| LoRA SFT | 38.64% | 56.57% | 64.37% | 70.71% | 75.50% | 0.921 | — | — | — |
+| **`smol_lora_v2`** | **39.72%** | **58.41%** | **66.24%** | **73.45%** | **80.00%** | 0.919 | 33.54% | 44.36% | 22.80% |
+
+### Wave 4 — Systems Throughput & VRAM Profile (`7858240`, A100 80GB PCIe, 10 steps × 64 rollouts/step)
+
+| Config | `bs × ga` | `stop_at_fence` | Sec / Step | Rollouts / Min | Mean Len | Clipped % | Peak VRAM |
+|---|---|---|---:|---:|---:|---:|---:|
+| `p1_bs8_nostop` | `8 × 8` | `False` | 85.8s | 44.8 | 189.6 | 2.5% | 28.7 GB |
+| **`p2_bs16_stop`** | **`16 × 4`** | **`True`** | **82.2s** | **46.7** | 189.5 | 2.8% | **28.7 GB** |
+| `p3_bs32_stop` | `32 × 2` | `True` | 82.2s | 46.7 | 187.1 | 2.5% | 35.2 GB |

@@ -1,0 +1,11 @@
+{
+  "model": "/tmp/w4-7858239/model",
+  "benchmark": "mbpp",
+  "n": 257,
+  "accuracy": 0.5136186770428015,
+  "verdicts": {
+    "passed": 132,
+    "wrong answer": 124,
+    "timeout": 1
+  }
+}

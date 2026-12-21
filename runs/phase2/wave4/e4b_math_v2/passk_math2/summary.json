@@ -1,0 +1,18 @@
+{
+  "model": "/tmp/w4-7858237/model",
+  "split": "test",
+  "n_problems": 200,
+  "n_samples": 32,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "max_new_tokens": 768,
+  "fewshot": 0,
+  "pass@1": 0.4596875,
+  "pass@4": 0.646667130144605,
+  "pass@8": 0.7174119011627353,
+  "pass@16": 0.7738278014276929,
+  "pass@32": 0.82,
+  "solved_at_least_once": 164,
+  "solved_every_time": 35,
+  "grpo_mixed_group_share_g8": 0.48809455187625383
+}

@@ -6,7 +6,7 @@
     "domain": "kodcode",
     "train_pairs": "/tmp/w3-e4b_code_iter_dpo-7848725/r2_pairs/train.jsonl",
     "val_pairs": null,
-    "output_dir": "/home/hice1/rswaminathan38/scratch/rlvr-v2/wave3/e4b_code_iter_dpo/round2",
+    "output_dir": "$HOME/scratch/rlvr-v2/wave3/e4b_code_iter_dpo/round2",
     "beta": 0.1,
     "lr": 3e-06,
     "epochs": 1.0,

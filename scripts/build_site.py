@@ -10,6 +10,10 @@ FIGURES = [
     "fig2_pipeline.png",
     "fig3_grpo_ablation.png",
     "fig4_failure_modes.png",
+    "phase2/fig5_passk_scaling.png",
+    "phase2/fig6_rlvr_ablation_dynamics.png",
+    "phase2/fig7_ood_and_forgetting.png",
+    "phase2/fig8_wave3_extensions.png",
 ]
 
 
@@ -23,11 +27,11 @@ def build_site(output_dir: Path) -> None:
 
     assets_dir = output_dir / "assets"
     assets_dir.mkdir(parents=True, exist_ok=True)
-    for fname in FIGURES:
-        src = ROOT / "figures" / fname
+    for rel_name in FIGURES:
+        src = ROOT / "figures" / rel_name
         if not src.exists():
             raise FileNotFoundError(f"Missing figure: {src}")
-        shutil.copy2(src, assets_dir / fname)
+        shutil.copy2(src, assets_dir / Path(rel_name).name)
 
     (output_dir / ".nojekyll").write_text("", encoding="utf-8")
     print(f"Built static site in {output_dir} ({len(list(output_dir.rglob('*')))} entries)")

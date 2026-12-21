@@ -1,0 +1,11 @@
+{
+  "model": "/tmp/w4-7858236/model",
+  "benchmark": "humaneval",
+  "n": 164,
+  "accuracy": 0.5853658536585366,
+  "verdicts": {
+    "passed": 96,
+    "wrong answer": 65,
+    "runtime error": 3
+  }
+}

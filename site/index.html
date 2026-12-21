@@ -13,11 +13,12 @@
     <div class="container nav-bar">
       <a class="brand" href="#top">SFT vs. DPO vs. GRPO</a>
       <nav class="nav-links" aria-label="Section navigation">
-        <a href="#results">Results</a>
-        <a href="#ablations">Ablations</a>
+        <a href="#results">Phase-1 Results</a>
+        <a href="#phase2">Phase-2 RLVR</a>
+        <a href="#ablations">Regimes</a>
         <a href="#hypotheses">Hypotheses</a>
         <a href="#figures">Figures</a>
-        <a href="#failures">Failure Analysis</a>
+        <a href="#failures">Analysis</a>
       </nav>
     </div>
   </header>
@@ -28,38 +29,39 @@
         <span class="eyebrow">LLM Post-Training Study · Georgia Tech CS 7643</span>
         <h1>Comparing SFT, DPO, and GRPO for Coding and Mathematics</h1>
         <p class="hero-lead">
-          A controlled evaluation of Supervised Fine-Tuning (SFT), offline Direct Preference
-          Optimization (DPO), and online Group Relative Policy Optimization (GRPO) on small open
-          models (SmolLM2-1.7B, Gemma 4 E2B, Gemma 4 E4B). All Stage-2 runs start from the same
-          merged LoRA SFT checkpoint, train on the same 3,000 prompts, and score on 500 held-out
-          problems per domain via deterministic verifiers.
+          A two-phase post-training study comparing Supervised Fine-Tuning (SFT), offline &amp; iterative
+          Direct Preference Optimization (DPO), and online RLVR (GRPO, Dr. GRPO, DAPO + Clip-Higher)
+          across SmolLM2-1.7B, Gemma 4 E2B, and Gemma 4 E4B on Big-Math (<code>math2</code>) and
+          KodCode (<code>kodcode</code>), plus OOD transfer (GSM8K, MATH-500, HumanEval, MBPP),
+          <code>pass@k</code> scaling, LoRA vs. Full-FT RLVR, and systems profiling.
         </p>
 
         <div class="cta-row">
           <a class="btn btn-primary" href="https://github.com/raman-gatech/sft-dpo-grpo-posttraining" target="_blank" rel="noopener">View Source on GitHub</a>
           <a class="btn" href="https://github.com/raman-gatech/sft-dpo-grpo-posttraining/blob/main/RESULTS.md" target="_blank" rel="noopener">Full Results Ledger</a>
+          <a class="btn" href="#phase2">Jump to Phase-2 RLVR v2</a>
         </div>
 
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-value">+6 to +17 pts</div>
-            <div class="kpi-label">LoRA SFT Gain Over Base</div>
-            <div class="kpi-note">+6.0–7.8 pts on math2 · +13.7–16.7 pts on kodcode</div>
+            <div class="kpi-value">64.0% / 50.0%</div>
+            <div class="kpi-label">KodCode Overall / Hard pass@1</div>
+            <div class="kpi-note">Dr. GRPO (64.0%) &amp; DAPO+KL (63.9%, Hard +8.6 vs SFT)</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-value">&minus;1.0 to +2.7</div>
-            <div class="kpi-label">Post-SFT DPO / GRPO Shift</div>
-            <div class="kpi-note">GRPO leads 4/6 setups; top gain +2.7 pts (SmolLM2 code)</div>
+            <div class="kpi-value">+5.0 pts (p=0.012)</div>
+            <div class="kpi-label">OOD MATH-500 Gain Over SFT</div>
+            <div class="kpi-note">Curriculum Dr. GRPO: 48.4% math2 · 33.0% MATH-500 · 76.4% GSM8K</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-value">8.4–9.8 pts</div>
-            <div class="kpi-label">Domain vs. Method Gap</div>
-            <div class="kpi-note">Training domain vastly outweighs post-SFT algorithm (&le;1.5 pts)</div>
+            <div class="kpi-value">58.5% / +3.6</div>
+            <div class="kpi-label">HumanEval High &amp; Math Recovery</div>
+            <div class="kpi-note">DAPO+KL 58.5% HumanEval · Dr. GRPO reverses SFT math forgetting</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-value">42.7–54.1%</div>
-            <div class="kpi-label">Active GRPO Signal Groups</div>
-            <div class="kpi-note">Up from 0.2–1.7% (CodeContests) &amp; 17–25% (OpenR1-Math)</div>
+            <div class="kpi-value">47.0% vs 47.4%</div>
+            <div class="kpi-label">LoRA r=64 vs. Full-FT RLVR</div>
+            <div class="kpi-note">Paired tie on SmolLM2 (p=0.89); LoRA wins Hard +5.6 pts</div>
           </div>
         </div>
       </div>
@@ -150,6 +152,210 @@
                 <td class="num" data-label="LoRA GRPO">63.0%</td>
                 <td class="num" data-label="DPO - SFT">+1.5</td>
                 <td class="num" data-label="GRPO - SFT">+1.1</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="phase2" class="section">
+      <div class="container">
+        <h2>Phase-2 RLVR v2 Extension (Dr. GRPO, DAPO, OOD Transfer &amp; Full-FT)</h2>
+        <p class="section-intro">
+          Diagnosing why Phase-1 GRPO plateaued (&beta;=0.04, &mu;=1, 375 steps, 44–58% zero-variance
+          groups), we built a from-scratch PyTorch RLVR core (<code>grpo_core.py</code>) and ran
+          22 controlled H100/A100 experiments testing Dr. GRPO, DAPO + Clip-Higher, KL sensitivity,
+          fractional unit-test rewards, difficulty-filtered math curricula, LoRA vs. Full-FT RLVR,
+          2-round Iterative Online DPO, <code>pass@1..32</code> scaling, and OOD transfer.
+        </p>
+
+        <div tabindex="0" role="region" aria-labelledby="cap-wave2" class="table-wrapper">
+          <table>
+            <caption id="cap-wave2">Controlled Single-Variable RLVR Ablation Ladder — Gemma 4 E4B (KodCode, n=500)</caption>
+            <thead>
+              <tr>
+                <th>Config</th>
+                <th>Objective &amp; Settings</th>
+                <th class="num">Overall</th>
+                <th class="num">Easy</th>
+                <th class="num">Med</th>
+                <th class="num">Hard</th>
+                <th class="num">Steps</th>
+                <th class="num">Final KL</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Phase-1 SFT</th>
+                <td data-label="Settings">Reference &pi;<sub>SFT</sub> (LoRA r=64)</td>
+                <td class="num" data-label="Overall">61.9%</td>
+                <td class="num" data-label="Easy">68.9%</td>
+                <td class="num" data-label="Med">51.6%</td>
+                <td class="num" data-label="Hard">41.4%</td>
+                <td class="num" data-label="Steps">&mdash;</td>
+                <td class="num" data-label="KL">&mdash;</td>
+              </tr>
+              <tr>
+                <th>A_scale</th>
+                <td data-label="Settings">Legacy GRPO (&beta;=0.04, &mu;=1, binary)</td>
+                <td class="num" data-label="Overall">61.6%</td>
+                <td class="num" data-label="Easy">67.8%</td>
+                <td class="num" data-label="Med">54.9%</td>
+                <td class="num" data-label="Hard">40.8%</td>
+                <td class="num" data-label="Steps">280</td>
+                <td class="num" data-label="KL">0.0031</td>
+              </tr>
+              <tr>
+                <th>B_drgrpo</th>
+                <td data-label="Settings"><strong>Dr. GRPO (&beta;=0.005, &mu;=1, binary)</strong></td>
+                <td class="num" data-label="Overall"><strong>64.0%</strong></td>
+                <td class="num" data-label="Easy"><strong>70.1%</strong></td>
+                <td class="num" data-label="Med">53.8%</td>
+                <td class="num" data-label="Hard">47.9%</td>
+                <td class="num" data-label="Steps">452</td>
+                <td class="num" data-label="KL">0.0105</td>
+              </tr>
+              <tr>
+                <th>C_dapo</th>
+                <td data-label="Settings">DAPO + Clip-Higher 0.28 (&beta;=0.0, &mu;=2)</td>
+                <td class="num" data-label="Overall">60.7%</td>
+                <td class="num" data-label="Easy">64.8%</td>
+                <td class="num" data-label="Med">54.9%</td>
+                <td class="num" data-label="Hard">48.6%</td>
+                <td class="num" data-label="Steps">439</td>
+                <td class="num" data-label="KL">0.0000</td>
+              </tr>
+              <tr>
+                <th>G_dapo_kl</th>
+                <td data-label="Settings"><strong>DAPO + Clip-Higher 0.28 (&beta;=0.005, &mu;=2)</strong></td>
+                <td class="num" data-label="Overall"><strong>63.9%</strong></td>
+                <td class="num" data-label="Easy">69.5%</td>
+                <td class="num" data-label="Med">53.8%</td>
+                <td class="num" data-label="Hard"><strong>50.0%</strong></td>
+                <td class="num" data-label="Steps">735</td>
+                <td class="num" data-label="KL">0.0197</td>
+              </tr>
+              <tr>
+                <th>E_dense</th>
+                <td data-label="Settings">DAPO (&beta;=0.0) + Fractional <code>pytest</code></td>
+                <td class="num" data-label="Overall">60.5%</td>
+                <td class="num" data-label="Easy">65.7%</td>
+                <td class="num" data-label="Med">49.5%</td>
+                <td class="num" data-label="Hard"><strong>50.0%</strong></td>
+                <td class="num" data-label="Steps">466</td>
+                <td class="num" data-label="KL">0.0000</td>
+              </tr>
+              <tr>
+                <th>F_drgrpo_dense</th>
+                <td data-label="Settings">Dr. GRPO (&beta;=0.005) + Fractional <code>pytest</code></td>
+                <td class="num" data-label="Overall">61.2%</td>
+                <td class="num" data-label="Easy">66.6%</td>
+                <td class="num" data-label="Med">51.6%</td>
+                <td class="num" data-label="Hard">47.9%</td>
+                <td class="num" data-label="Steps">483</td>
+                <td class="num" data-label="KL">0.0131</td>
+              </tr>
+              <tr>
+                <th>IterDPO R2</th>
+                <td data-label="Settings">2-Round Iterative Online DPO (1,392 + 1,371 pairs)</td>
+                <td class="num" data-label="Overall">62.4%</td>
+                <td class="num" data-label="Easy">69.2%</td>
+                <td class="num" data-label="Med">51.6%</td>
+                <td class="num" data-label="Hard">43.7%</td>
+                <td class="num" data-label="Steps">2 rds</td>
+                <td class="num" data-label="KL">&mdash;</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="cap-ood" class="table-wrapper">
+          <table>
+            <caption id="cap-ood">Gemma 4 E4B: Unbiased pass@k (n=200, k=32), OOD Transfer &amp; Cross-Domain Forgetting</caption>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Domain</th>
+                <th class="num">pass@1</th>
+                <th class="num">pass@32</th>
+                <th class="num">OOD 1</th>
+                <th class="num">OOD 2</th>
+                <th class="num">Cross-Domain</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Base</th>
+                <td data-label="Domain"><code>kodcode</code></td>
+                <td class="num" data-label="pass@1">42.5%</td>
+                <td class="num" data-label="pass@32">82.5%</td>
+                <td class="num" data-label="HumanEval">48.2% (HE)</td>
+                <td class="num" data-label="MBPP">51.4% (MBPP)</td>
+                <td class="num" data-label="Cross math2">42.0% (math2)</td>
+              </tr>
+              <tr>
+                <th>LoRA SFT</th>
+                <td data-label="Domain"><code>kodcode</code></td>
+                <td class="num" data-label="pass@1">59.0%</td>
+                <td class="num" data-label="pass@32">86.5%</td>
+                <td class="num" data-label="HumanEval">55.5% (HE)</td>
+                <td class="num" data-label="MBPP">52.9% (MBPP)</td>
+                <td class="num" data-label="Cross math2">40.4% (&minus;1.6)</td>
+              </tr>
+              <tr>
+                <th>B_drgrpo</th>
+                <td data-label="Domain"><code>kodcode</code></td>
+                <td class="num" data-label="pass@1">62.4%</td>
+                <td class="num" data-label="pass@32">85.0%</td>
+                <td class="num" data-label="HumanEval">53.7% (HE)</td>
+                <td class="num" data-label="MBPP"><strong>55.3%</strong> (MBPP)</td>
+                <td class="num" data-label="Cross math2"><strong>44.0% (+3.6)</strong></td>
+              </tr>
+              <tr>
+                <th>G_dapo_kl</th>
+                <td data-label="Domain"><code>kodcode</code></td>
+                <td class="num" data-label="pass@1"><strong>62.8%</strong></td>
+                <td class="num" data-label="pass@32">86.5%</td>
+                <td class="num" data-label="HumanEval"><strong>58.5%</strong> (HE)</td>
+                <td class="num" data-label="MBPP">52.9% (MBPP)</td>
+                <td class="num" data-label="Cross math2">41.2% (+0.8)</td>
+              </tr>
+              <tr>
+                <th>IterDPO R2</th>
+                <td data-label="Domain"><code>kodcode</code></td>
+                <td class="num" data-label="pass@1">59.0%</td>
+                <td class="num" data-label="pass@32"><strong>88.0%</strong></td>
+                <td class="num" data-label="HumanEval">54.3% (HE)</td>
+                <td class="num" data-label="MBPP">51.4% (MBPP)</td>
+                <td class="num" data-label="Cross math2">40.8% (+0.4)</td>
+              </tr>
+              <tr>
+                <th>Base</th>
+                <td data-label="Domain"><code>math2</code></td>
+                <td class="num" data-label="pass@1">35.1%</td>
+                <td class="num" data-label="pass@32">80.0%</td>
+                <td class="num" data-label="GSM8K">55.0% (GSM8K)</td>
+                <td class="num" data-label="MATH-500">26.2% (M500)</td>
+                <td class="num" data-label="Cross KodCode">50.8% (code)</td>
+              </tr>
+              <tr>
+                <th>LoRA SFT</th>
+                <td data-label="Domain"><code>math2</code></td>
+                <td class="num" data-label="pass@1">41.3%</td>
+                <td class="num" data-label="pass@32">81.5%</td>
+                <td class="num" data-label="GSM8K">74.6% (GSM8K)</td>
+                <td class="num" data-label="MATH-500">28.0% (M500)</td>
+                <td class="num" data-label="Cross KodCode">45.2% (&minus;5.6)</td>
+              </tr>
+              <tr>
+                <th>e4b_math_v2</th>
+                <td data-label="Domain"><code>math2</code></td>
+                <td class="num" data-label="pass@1"><strong>46.0%</strong></td>
+                <td class="num" data-label="pass@32"><strong>82.0%</strong></td>
+                <td class="num" data-label="GSM8K"><strong>76.4%</strong> (GSM8K)</td>
+                <td class="num" data-label="MATH-500"><strong>33.0%</strong> (p=0.012)</td>
+                <td class="num" data-label="Cross KodCode">42.8% (&minus;2.4)</td>
               </tr>
             </tbody>
           </table>
@@ -335,6 +541,46 @@
               (a) SFT vs. GRPO 3k verdicts from committed JSONs (syntax errors 0.8%–1.6%); (b) Hard pass@1 drops to 31.0%–43.7%; (c) Active GRPO groups rise from 0.8% / 20.4% (dropped datasets) to 42.7%–54.1%.
             </figcaption>
           </figure>
+
+          <figure class="figure-card">
+            <button type="button" class="figure-btn" data-src="assets/fig5_passk_scaling.png" data-title="Exploration vs. Distribution Sharpening: pass@k Scaling Curves" data-alt="Three-panel unbiased pass@1 to pass@32 scaling curves across Gemma 4 E4B math2, Gemma 4 E4B kodcode, and SmolLM2-1.7B kodcode">
+              <img src="assets/fig5_passk_scaling.png" alt="pass@k scaling curves across Base, SFT, Dr. GRPO, DAPO+KL, and Iterative DPO" loading="lazy">
+            </button>
+            <figcaption>
+              <strong>Phase-2: pass@k Exploration vs. Sharpening</strong>
+              DAPO+KL sharpens pass@1 (+3.9) while preserving pass@32 (86.5%) and lifting Hard pass@32 by +7.4 pts; on 1.7B, RLVR expands pass@32 by +4.5 pts.
+            </figcaption>
+          </figure>
+
+          <figure class="figure-card">
+            <button type="button" class="figure-btn" data-src="assets/fig6_rlvr_ablation_dynamics.png" data-title="Controlled 6-Way RLVR Ablation Ladder &amp; Training Dynamics" data-alt="Bar chart of 6 controlled RLVR ablations on Gemma 4 E4B KodCode with reward, KL divergence, and completion length trajectories">
+              <img src="assets/fig6_rlvr_ablation_dynamics.png" alt="Controlled 6-way RLVR ablation ladder and training dynamics" loading="lazy">
+            </button>
+            <figcaption>
+              <strong>Phase-2: RLVR Ablation Ladder &amp; Dynamics</strong>
+              Dr. GRPO (64.0%) and DAPO+KL (63.9%, Hard 50.0%) lead; zero-KL drifts on Easy tasks (&minus;3.2 pts) and fractional pytest credit hurts strict binary pass@1 (&minus;2.8 pts, p=0.054).
+            </figcaption>
+          </figure>
+
+          <figure class="figure-card">
+            <button type="button" class="figure-btn" data-src="assets/fig7_ood_and_forgetting.png" data-title="Out-of-Distribution Generalization &amp; Asymmetric Cross-Domain Forgetting" data-alt="Two-panel bar chart showing GSM8K, MATH-500, Cross-KodCode, HumanEval, MBPP, and Cross-math2 accuracy">
+              <img src="assets/fig7_ood_and_forgetting.png" alt="OOD generalization and cross-domain forgetting bar chart" loading="lazy">
+            </button>
+            <figcaption>
+              <strong>Phase-2: OOD Transfer &amp; Forgetting</strong>
+              Curriculum math RLVR jumps +5.0 pts on MATH-500 (p=0.0124); DAPO+KL sets 58.5% HumanEval; Code Dr. GRPO reverses SFT math forgetting (+3.6 pts).
+            </figcaption>
+          </figure>
+
+          <figure class="figure-card">
+            <button type="button" class="figure-btn" data-src="assets/fig8_wave3_extensions.png" data-title="Phase-2 Extensions: Curriculum, LoRA vs. Full-FT, Iterative DPO &amp; Systems Profile" data-alt="Four-panel chart summarizing math curriculum, LoRA r=64 vs Full-FT RLVR, Iterative Online DPO vs RLVR, and A100 throughput vs peak VRAM">
+              <img src="assets/fig8_wave3_extensions.png" alt="Phase-2 Wave-3 extensions and systems profiling chart" loading="lazy">
+            </button>
+            <figcaption>
+              <strong>Phase-2: Curriculum, Full-FT, IterDPO &amp; Systems</strong>
+              Math curriculum hits 48.4% (69.9% signal); LoRA r=64 ties Full-FT (p=0.89, wins Hard +5.6); RLVR beats 2-round IterDPO; bs=16+stop sits at the A100 Pareto knee.
+            </figcaption>
+          </figure>
         </div>
       </div>
     </section>
@@ -370,14 +616,17 @@
           </article>
 
           <article class="card">
-            <h3>Limitations &amp; Next Steps</h3>
+            <h3>Phase-2 Scientific &amp; Systems Takeaways</h3>
             <p>
-              Bounded by 3,000-problem single-seed Stage-2 runs, rank-64 LoRA vs. full-parameter
-              RL, and binary 0/1 rewards with ~half of GRPO groups yielding zero gradient.
+              <strong>Reward &amp; regularization:</strong> On 4B models, light KL (&beta;=0.005)
+              prevents Easy-task drift, Clip-Higher preserves Hard <code>pass@32</code> (+7.4 pts),
+              and binary pass/fail beats fractional unit-test partial credit on strict <code>pass@1</code>.
             </p>
             <p>
-              <strong>Next steps:</strong> Online prompt filtering to drop zero-variance groups,
-              fractional unit-test pass rewards on Hard code problems, and multi-seed evaluation.
+              <strong>Compute &amp; capacity:</strong> LoRA <code>r=64</code> matches Full-FT RLVR
+              overall (p=0.89) while winning Hard (+5.6 pts), and A100 profiling confirms HF
+              <code>generate()</code> dominates step time—motivating async vLLM/SGLang rollout engines
+              and multi-seed sweeps next.
             </p>
           </article>
         </div>
