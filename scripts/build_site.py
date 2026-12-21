@@ -33,6 +33,10 @@ def build_site(output_dir: Path) -> None:
             raise FileNotFoundError(f"Missing figure: {src}")
         shutil.copy2(src, assets_dir / Path(rel_name).name)
 
+    report_pdf = ROOT / "docs" / "VeriRL_Technical_Report.pdf"
+    if report_pdf.exists():
+        shutil.copy2(report_pdf, assets_dir / report_pdf.name)
+
     (output_dir / ".nojekyll").write_text("", encoding="utf-8")
     print(f"Built static site in {output_dir} ({len(list(output_dir.rglob('*')))} entries)")
 

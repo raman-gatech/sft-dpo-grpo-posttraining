@@ -1,11 +1,11 @@
-# Comparing SFT, DPO, and GRPO for Coding and Mathematics
+# VeriRL: Verifiable Reasoning Post-Training Engine & RLVR Study
 
-[![CI](https://github.com/raman-gatech/sft-dpo-grpo-posttraining/actions/workflows/ci.yml/badge.svg)](https://github.com/raman-gatech/sft-dpo-grpo-posttraining/actions/workflows/ci.yml)
-[![Pages](https://github.com/raman-gatech/sft-dpo-grpo-posttraining/actions/workflows/pages.yml/badge.svg)](https://github.com/raman-gatech/sft-dpo-grpo-posttraining/actions/workflows/pages.yml)
+[![CI](https://github.com/raman-gatech/VeriRL/actions/workflows/ci.yml/badge.svg)](https://github.com/raman-gatech/VeriRL/actions/workflows/ci.yml)
+[![Pages](https://github.com/raman-gatech/VeriRL/actions/workflows/pages.yml/badge.svg)](https://github.com/raman-gatech/VeriRL/actions/workflows/pages.yml)
 
-Project site: [raman-gatech.github.io/sft-dpo-grpo-posttraining](https://raman-gatech.github.io/sft-dpo-grpo-posttraining/)
+**Live Interactive Showcase:** [raman-gatech.github.io/VeriRL](https://raman-gatech.github.io/VeriRL/) · **7-Page Technical Report (PDF):** [docs/VeriRL_Technical_Report.pdf](docs/VeriRL_Technical_Report.pdf)
 
-A controlled post-training study comparing **Supervised Fine-Tuning (SFT)**, offline **Direct Preference Optimization (DPO)**, and online **Group Relative Policy Optimization (GRPO)** across three small open language models (**SmolLM2-1.7B**, **Gemma 4 E2B**, and **Gemma 4 E4B**) on two verifiable reasoning domains: **Big-Math (`math2`)** and **KodCode (`kodcode`)**.
+**VeriRL** is a controlled two-phase post-training engine and empirical study comparing **Supervised Fine-Tuning (SFT)**, offline & iterative **Direct Preference Optimization (DPO)**, and online **RLVR (GRPO, Dr. GRPO, DAPO + Clip-Higher)** across **SmolLM2-1.7B**, **Gemma 4 E2B**, and **Gemma 4 E4B** on verifiable mathematics (**Big-Math `math2`**) and executable Python (**KodCode `kodcode`**) — spanning **46 H200/H100/A100 experiments** and a standalone from-scratch PyTorch RLVR core ([grpo_core.py](grpo_core.py)).
 
 Every DPO and GRPO run starts from the exact same merged LoRA SFT checkpoint ($\pi_{\text{SFT}} = \pi_{\text{ref}}$), trains a fresh rank-64 LoRA adapter on the same **3,000 prompts** (seed `7643`), and is evaluated greedily on **500 held-out test problems** per domain using deterministic verifiers (`math-verify` and isolated subprocess `pytest` with child-side `RLIMIT_AS`/`RLIMIT_CPU`/`RLIMIT_FSIZE` and process-group timeout termination).
 
