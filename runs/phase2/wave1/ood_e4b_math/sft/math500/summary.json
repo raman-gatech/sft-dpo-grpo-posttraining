@@ -1,0 +1,6 @@
+{
+  "model": "/tmp/w1-ood_e4b_math-7841060/cur_model",
+  "benchmark": "math500",
+  "n": 500,
+  "accuracy": 0.28
+}

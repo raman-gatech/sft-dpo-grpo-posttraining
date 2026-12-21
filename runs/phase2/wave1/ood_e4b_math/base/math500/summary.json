@@ -1,0 +1,6 @@
+{
+  "model": "google/gemma-4-E4B",
+  "benchmark": "math500",
+  "n": 500,
+  "accuracy": 0.262
+}

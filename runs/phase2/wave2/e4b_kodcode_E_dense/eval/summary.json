@@ -1,0 +1,27 @@
+{
+  "model": "/tmp/w2-E_dense-7841185/final",
+  "data": "kodcode",
+  "n": 499,
+  "accuracy": 0.6052104208416834,
+  "verdicts": {
+    "passed": 302,
+    "wrong answer": 169,
+    "runtime error": 22,
+    "syntax error": 4,
+    "timeout": 2
+  },
+  "accuracy_by_difficulty": {
+    "easy": {
+      "n": 338,
+      "accuracy": 0.6568047337278107
+    },
+    "hard": {
+      "n": 70,
+      "accuracy": 0.5
+    },
+    "medium": {
+      "n": 91,
+      "accuracy": 0.4945054945054945
+    }
+  }
+}

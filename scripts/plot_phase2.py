@@ -149,11 +149,12 @@ def plot_wave2_ablation_and_dynamics(export_dir: Path, out_path: Path) -> bool:
         return False
 
     runs = [
-        ("A_scale", "A: Legacy GRPO\n(1k steps + stop)", "#64748b"),
-        ("B_drgrpo", "B: + Dr. GRPO\n(β=0.005)", "#2563eb"),
-        ("C_dapo", "C: + DAPO\n(Clip-Hi, μ=2, β=0)", "#7c3aed"),
-        ("D_active", "D: + Active\nPrompt Filter", "#dc2626"),
-        ("E_dense", "E: + Fractional\npytest Reward", "#059669"),
+        ("A_scale", "A: Legacy GRPO\n(β=0.04, μ=1)", "#64748b"),
+        ("B_drgrpo", "B: Dr. GRPO\n(β=0.005, μ=1)", "#2563eb"),
+        ("C_dapo", "C: DAPO\n(β=0, μ=2)", "#9333ea"),
+        ("G_dapo_kl", "G: DAPO + KL\n(β=0.005, μ=2)", "#dc2626"),
+        ("E_dense", "E: DAPO + Dense\n(β=0, frac)", "#059669"),
+        ("F_drgrpo_dense", "F: Dr.GRPO + Dense\n(β=0.005, frac)", "#0d9488"),
     ]
     eval_scores: List[Tuple[str, float, str]] = []
     # Prepend Phase-1 SFT and Phase-1 GRPO 3k anchors from repo runs/
@@ -196,20 +197,25 @@ def plot_wave2_ablation_and_dynamics(export_dir: Path, out_path: Path) -> bool:
     style_axes(ax_bar)
 
     for key, label, color, hist in histories:
-        steps = [h.get("step", i) for i, h in enumerate(hist) if "reward" in h]
-        rews = [h["reward"] for h in hist if "reward" in h]
-        kls = [h["kl"] for h in hist if "kl" in h]
-        lens = [h.get("completions/mean_length", h.get("completion_length")) for h in hist if "reward" in h]
-        lens = [x for x in lens if x is not None]
-        if rews:
-            sm = smooth(rews, window=min(15, max(1, len(rews) // 4)))
-            ax_rew.plot(steps[-len(sm):], sm, label=key, color=color, linewidth=1.8)
-        if kls:
-            sm_k = smooth(kls, window=min(15, max(1, len(kls) // 4)))
-            ax_kl.plot(steps[:len(sm_k)], sm_k, label=key, color=color, linewidth=1.8)
-        if lens:
-            sm_l = smooth(lens, window=min(15, max(1, len(lens) // 4)))
-            ax_len.plot(steps[:len(sm_l)], sm_l, label=key, color=color, linewidth=1.8)
+        rew_pts = [(h.get("step", i), h["reward"]) for i, h in enumerate(hist) if "reward" in h]
+        kl_pts = [(h.get("step", i), h["kl"]) for i, h in enumerate(hist) if "kl" in h]
+        len_pts = [
+            (h.get("step", i), h["completions/mean_length"])
+            for i, h in enumerate(hist)
+            if "completions/mean_length" in h
+        ]
+        if rew_pts:
+            rs, rv = zip(*rew_pts)
+            sm = smooth(list(rv), window=min(15, max(1, len(rv) // 4)))
+            ax_rew.plot(rs[-len(sm):], sm, label=key, color=color, linewidth=1.8)
+        if kl_pts:
+            ks_x, kv = zip(*kl_pts)
+            sm_k = smooth(list(kv), window=min(15, max(1, len(kv) // 4)))
+            ax_kl.plot(ks_x[-len(sm_k):], sm_k, label=key, color=color, linewidth=1.8)
+        if len_pts:
+            ls_x, lv = zip(*len_pts)
+            sm_l = smooth(list(lv), window=min(15, max(1, len(lv) // 4)))
+            ax_len.plot(ls_x[-len(sm_l):], sm_l, label=key, color=color, linewidth=1.8)
 
     for ax, title, ylab in (
         (ax_rew, "(b) Training Reward Trajectory", "Mean Rollout Reward"),
@@ -246,8 +252,8 @@ def plot_ood_transfer(export_dir: Path, out_path: Path) -> bool:
     stages = [
         ("base", "Base", "#cbd5e1"),
         ("sft", "LoRA SFT", "#4c78a8"),
-        ("dpo", "LoRA DPO", "#72b7b2"),
-        ("grpo", "Phase-1 GRPO", "#e45756"),
+        ("B_drgrpo", "RLVR (Dr. GRPO)", "#2563eb"),
+        ("G_dapo_kl", "RLVR (DAPO+KL)", "#dc2626"),
     ]
 
     fig, ax = plt.subplots(figsize=(12.2, 4.8))
@@ -257,7 +263,14 @@ def plot_ood_transfer(export_dir: Path, out_path: Path) -> bool:
     for idx, (st, slabel, color) in enumerate(stages):
         vals = []
         for _, root_d, bname in benches:
-            j = load_json(root_d / st / bname / "summary.json")
+            if st in ("base", "sft"):
+                j = load_json(root_d / st / bname / "summary.json")
+            elif st == "B_drgrpo":
+                cand = export_dir / ("wave4/e4b_math_v2" if root_d == w1_math else "wave4/e4b_code_B_drgrpo") / bname / "summary.json"
+                j = load_json(cand)
+            else:
+                cand = export_dir / "wave4/e4b_code_G_dapo_kl" / bname / "summary.json"
+                j = load_json(cand) if root_d == w1_code else None
             vals.append((j["accuracy"] * 100.0) if j else 0.0)
             if j:
                 found = True

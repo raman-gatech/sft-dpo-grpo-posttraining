@@ -1,0 +1,7 @@
+{
+  "model": "/tmp/w3-e4b_math_v2-7848721/final",
+  "split": "test",
+  "n": 500,
+  "fewshot": 0,
+  "accuracy": 0.484
+}

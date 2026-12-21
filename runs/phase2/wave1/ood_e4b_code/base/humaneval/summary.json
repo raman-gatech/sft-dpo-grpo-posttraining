@@ -1,0 +1,11 @@
+{
+  "model": "google/gemma-4-E4B",
+  "benchmark": "humaneval",
+  "n": 164,
+  "accuracy": 0.4817073170731707,
+  "verdicts": {
+    "passed": 79,
+    "wrong answer": 73,
+    "runtime error": 12
+  }
+}

@@ -7,6 +7,7 @@ build/
 logs/
 models/
 data/processed/*/*.jsonl
+runs/**/outputs.jsonl
 *.safetensors
 *.pt
 *.bin

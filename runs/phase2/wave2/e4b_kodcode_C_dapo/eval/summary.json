@@ -1,0 +1,27 @@
+{
+  "model": "/tmp/w2-C_dapo-7841184/final",
+  "data": "kodcode",
+  "n": 499,
+  "accuracy": 0.6072144288577155,
+  "verdicts": {
+    "passed": 303,
+    "wrong answer": 168,
+    "runtime error": 21,
+    "timeout": 4,
+    "syntax error": 3
+  },
+  "accuracy_by_difficulty": {
+    "easy": {
+      "n": 338,
+      "accuracy": 0.6479289940828402
+    },
+    "hard": {
+      "n": 70,
+      "accuracy": 0.4857142857142857
+    },
+    "medium": {
+      "n": 91,
+      "accuracy": 0.5494505494505495
+    }
+  }
+}

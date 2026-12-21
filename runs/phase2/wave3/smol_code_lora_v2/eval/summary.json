@@ -1,0 +1,27 @@
+{
+  "model": "/tmp/w3-smol_code_lora_v2-7848723/final",
+  "data": "kodcode",
+  "n": 500,
+  "accuracy": 0.47,
+  "verdicts": {
+    "passed": 235,
+    "wrong answer": 223,
+    "runtime error": 29,
+    "syntax error": 10,
+    "timeout": 3
+  },
+  "accuracy_by_difficulty": {
+    "easy": {
+      "n": 338,
+      "accuracy": 0.5325443786982249
+    },
+    "hard": {
+      "n": 71,
+      "accuracy": 0.3380281690140845
+    },
+    "medium": {
+      "n": 91,
+      "accuracy": 0.34065934065934067
+    }
+  }
+}

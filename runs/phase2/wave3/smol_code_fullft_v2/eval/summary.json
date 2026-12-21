@@ -1,0 +1,27 @@
+{
+  "model": "/tmp/w3-smol_code_fullft_v2-7848724/final",
+  "data": "kodcode",
+  "n": 500,
+  "accuracy": 0.474,
+  "verdicts": {
+    "passed": 237,
+    "wrong answer": 221,
+    "runtime error": 32,
+    "syntax error": 9,
+    "timeout": 1
+  },
+  "accuracy_by_difficulty": {
+    "easy": {
+      "n": 338,
+      "accuracy": 0.5562130177514792
+    },
+    "hard": {
+      "n": 71,
+      "accuracy": 0.28169014084507044
+    },
+    "medium": {
+      "n": 91,
+      "accuracy": 0.31868131868131866
+    }
+  }
+}

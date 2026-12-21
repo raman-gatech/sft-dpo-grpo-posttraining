@@ -1,0 +1,44 @@
+{
+  "args": {
+    "base": null,
+    "sft_adapter": null,
+    "model": "/tmp/w3-e4b_code_iter_dpo-7848725/cur_policy",
+    "domain": "kodcode",
+    "train_pairs": "/tmp/w3-e4b_code_iter_dpo-7848725/r1_pairs/train.jsonl",
+    "val_pairs": null,
+    "output_dir": "/home/hice1/rswaminathan38/scratch/rlvr-v2/wave3/e4b_code_iter_dpo/round1",
+    "beta": 0.1,
+    "lr": 3e-06,
+    "epochs": 1.0,
+    "batch_size": 2,
+    "grad_accum": 16,
+    "max_length": null,
+    "save_steps": 0,
+    "lora_r": 64,
+    "lora_alpha": null,
+    "lora_dropout": 0.0,
+    "lora_targets": null,
+    "max_train_rows": null,
+    "max_steps": -1,
+    "save_merged": false,
+    "no_bf16": false
+  },
+  "max_length_used": 2048,
+  "pairs_dropped_too_long": {
+    "train": 0
+  },
+  "train_pairs": 1392,
+  "val_pairs": 0,
+  "train_loss": 0.6907086751677773,
+  "eval": {},
+  "steps": 44,
+  "minutes": 9.0,
+  "peak_gpu_gb": 20.1,
+  "device": "NVIDIA H100 80GB HBM3",
+  "versions": {
+    "torch": "2.14.0+cu126",
+    "transformers": "5.22.0",
+    "trl": "1.17.0",
+    "peft": "0.21.2"
+  }
+}

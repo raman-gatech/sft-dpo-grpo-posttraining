@@ -1,0 +1,10 @@
+{
+  "model": "/tmp/w1-ood_e4b_code-7841061/cur_model",
+  "benchmark": "mbpp",
+  "n": 257,
+  "accuracy": 0.5291828793774319,
+  "verdicts": {
+    "passed": 136,
+    "wrong answer": 121
+  }
+}

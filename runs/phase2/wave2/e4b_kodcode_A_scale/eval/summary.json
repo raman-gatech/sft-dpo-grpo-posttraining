@@ -1,0 +1,27 @@
+{
+  "model": "/tmp/w2-A_scale-7841182/final",
+  "data": "kodcode",
+  "n": 500,
+  "accuracy": 0.616,
+  "verdicts": {
+    "passed": 308,
+    "wrong answer": 165,
+    "runtime error": 21,
+    "syntax error": 5,
+    "timeout": 1
+  },
+  "accuracy_by_difficulty": {
+    "easy": {
+      "n": 338,
+      "accuracy": 0.6775147928994083
+    },
+    "hard": {
+      "n": 71,
+      "accuracy": 0.4084507042253521
+    },
+    "medium": {
+      "n": 91,
+      "accuracy": 0.5494505494505495
+    }
+  }
+}

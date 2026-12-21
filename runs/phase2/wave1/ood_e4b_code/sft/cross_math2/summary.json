@@ -1,0 +1,7 @@
+{
+  "model": "/tmp/w1-ood_e4b_code-7841061/cur_model",
+  "split": "test",
+  "n": 250,
+  "fewshot": 0,
+  "accuracy": 0.404
+}

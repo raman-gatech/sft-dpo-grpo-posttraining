@@ -1,0 +1,18 @@
+{
+  "model": "google/gemma-4-E4B",
+  "split": "test",
+  "n_problems": 200,
+  "n_samples": 32,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "max_new_tokens": 768,
+  "fewshot": 3,
+  "pass@1": 0.3509375,
+  "pass@4": 0.5670506117908789,
+  "pass@8": 0.6602476326972994,
+  "pass@16": 0.7385982824776572,
+  "pass@32": 0.8,
+  "solved_at_least_once": 160,
+  "solved_every_time": 10,
+  "grpo_mixed_group_share_g8": 0.5522272135230978
+}

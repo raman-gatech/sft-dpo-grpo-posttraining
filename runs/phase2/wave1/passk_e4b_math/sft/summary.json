@@ -1,0 +1,18 @@
+{
+  "model": "/tmp/w1-passk_e4b_math-7841057/cur_model",
+  "split": "test",
+  "n_problems": 200,
+  "n_samples": 32,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "max_new_tokens": 768,
+  "fewshot": 0,
+  "pass@1": 0.41328125,
+  "pass@4": 0.6189151835372637,
+  "pass@8": 0.7049757555878803,
+  "pass@16": 0.7703450326253366,
+  "pass@32": 0.815,
+  "solved_at_least_once": 163,
+  "solved_every_time": 29,
+  "grpo_mixed_group_share_g8": 0.5100869061540362
+}

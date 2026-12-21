@@ -1,0 +1,61 @@
+{
+  "model": "google/gemma-4-E4B",
+  "data": "kodcode",
+  "split": "test",
+  "n_problems": 200,
+  "n_samples": 32,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "max_new_tokens": 512,
+  "fewshot": 2,
+  "pass@1": 0.4246875,
+  "pass@2": 0.5275604838709677,
+  "pass@4": 0.6156523915461622,
+  "pass@8": 0.6939128832606031,
+  "pass@16": 0.7652472922964597,
+  "pass@32": 0.825,
+  "solved_at_least_once": 165,
+  "solved_every_time": 21,
+  "grpo_mixed_group_share_g8": 0.5181410765047582,
+  "diversity": {
+    "mean_unique_program_ratio": 0.7902,
+    "mean_chars_passed": 298.1,
+    "mean_chars_failed": 474.8
+  },
+  "passk_by_difficulty": {
+    "easy": {
+      "n": 134,
+      "pass@1": 0.46408582089552236,
+      "pass@2": 0.5645913577274917,
+      "pass@4": 0.646932744508824,
+      "pass@8": 0.7178586843881617,
+      "pass@16": 0.7791407274009471,
+      "pass@32": 0.8283582089552238
+    },
+    "hard": {
+      "n": 27,
+      "pass@1": 0.30902777777777773,
+      "pass@2": 0.42159498207885304,
+      "pass@4": 0.5241255716227907,
+      "pass@8": 0.6163486142845925,
+      "pass@16": 0.6990070958358461,
+      "pass@32": 0.7777777777777778
+    },
+    "medium": {
+      "n": 39,
+      "pass@1": 0.36939102564102566,
+      "pass@2": 0.47368693134822176,
+      "pass@4": 0.5715410284931975,
+      "pass@8": 0.6653359066262294,
+      "pass@16": 0.7633694717948006,
+      "pass@32": 0.8461538461538461
+    }
+  },
+  "verdicts": {
+    "passed": 2718,
+    "wrong answer": 2638,
+    "runtime error": 874,
+    "syntax error": 112,
+    "timeout": 58
+  }
+}

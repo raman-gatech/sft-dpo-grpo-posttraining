@@ -1,0 +1,27 @@
+{
+  "model": "/tmp/w2-F_drgrpo_dense-7848719/final",
+  "data": "kodcode",
+  "n": 500,
+  "accuracy": 0.612,
+  "verdicts": {
+    "passed": 306,
+    "wrong answer": 166,
+    "runtime error": 23,
+    "timeout": 3,
+    "syntax error": 2
+  },
+  "accuracy_by_difficulty": {
+    "easy": {
+      "n": 338,
+      "accuracy": 0.665680473372781
+    },
+    "hard": {
+      "n": 71,
+      "accuracy": 0.4788732394366197
+    },
+    "medium": {
+      "n": 91,
+      "accuracy": 0.5164835164835165
+    }
+  }
+}

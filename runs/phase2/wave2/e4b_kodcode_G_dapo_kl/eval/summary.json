@@ -1,0 +1,27 @@
+{
+  "model": "/tmp/w2-G_dapo_kl-7848720/final",
+  "data": "kodcode",
+  "n": 499,
+  "accuracy": 0.6392785571142284,
+  "verdicts": {
+    "passed": 319,
+    "wrong answer": 153,
+    "runtime error": 22,
+    "syntax error": 3,
+    "timeout": 2
+  },
+  "accuracy_by_difficulty": {
+    "easy": {
+      "n": 338,
+      "accuracy": 0.6952662721893491
+    },
+    "hard": {
+      "n": 70,
+      "accuracy": 0.5
+    },
+    "medium": {
+      "n": 91,
+      "accuracy": 0.5384615384615384
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "model": "google/gemma-4-E4B",
+  "benchmark": "mbpp",
+  "n": 257,
+  "accuracy": 0.5136186770428015,
+  "verdicts": {
+    "passed": 132,
+    "wrong answer": 121,
+    "syntax error": 3,
+    "runtime error": 1
+  }
+}

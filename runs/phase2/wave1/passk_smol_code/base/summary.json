@@ -1,0 +1,62 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-1.7B",
+  "data": "kodcode",
+  "split": "test",
+  "n_problems": 200,
+  "n_samples": 32,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "max_new_tokens": 512,
+  "fewshot": 2,
+  "pass@1": 0.2184375,
+  "pass@2": 0.3029737903225806,
+  "pass@4": 0.38927224694104523,
+  "pass@8": 0.47055995027713626,
+  "pass@16": 0.5508287652671551,
+  "pass@32": 0.63,
+  "solved_at_least_once": 126,
+  "solved_every_time": 3,
+  "grpo_mixed_group_share_g8": 0.4184384715210635,
+  "diversity": {
+    "mean_unique_program_ratio": 0.8698,
+    "mean_chars_passed": 246.3,
+    "mean_chars_failed": 424.7
+  },
+  "passk_by_difficulty": {
+    "easy": {
+      "n": 134,
+      "pass@1": 0.24486940298507462,
+      "pass@2": 0.3336693548387097,
+      "pass@4": 0.4208656384374012,
+      "pass@8": 0.5003750620276447,
+      "pass@16": 0.5757218500328279,
+      "pass@32": 0.6492537313432836
+    },
+    "hard": {
+      "n": 27,
+      "pass@1": 0.1412037037037037,
+      "pass@2": 0.2047491039426523,
+      "pass@4": 0.27695896675318254,
+      "pass@8": 0.3656884350766441,
+      "pass@16": 0.4805911261812343,
+      "pass@32": 0.5925925925925926
+    },
+    "medium": {
+      "n": 39,
+      "pass@1": 0.18108974358974356,
+      "pass@2": 0.26550868486352347,
+      "pass@4": 0.35847594192977955,
+      "pass@8": 0.44072164093983207,
+      "pass@16": 0.5139247369779163,
+      "pass@32": 0.5897435897435898
+    }
+  },
+  "verdicts": {
+    "wrong answer": 3594,
+    "passed": 1398,
+    "runtime error": 1208,
+    "syntax error": 168,
+    "timeout": 28,
+    "no code": 4
+  }
+}

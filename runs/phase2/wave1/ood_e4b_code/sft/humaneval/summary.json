@@ -1,0 +1,12 @@
+{
+  "model": "/tmp/w1-ood_e4b_code-7841061/cur_model",
+  "benchmark": "humaneval",
+  "n": 164,
+  "accuracy": 0.5548780487804879,
+  "verdicts": {
+    "passed": 91,
+    "wrong answer": 64,
+    "runtime error": 8,
+    "timeout": 1
+  }
+}

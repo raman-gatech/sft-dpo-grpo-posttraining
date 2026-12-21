@@ -1,0 +1,61 @@
+{
+  "model": "/tmp/w1-passk_e4b_code-7841058/cur_model",
+  "data": "kodcode",
+  "split": "test",
+  "n_problems": 200,
+  "n_samples": 32,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "max_new_tokens": 512,
+  "fewshot": 0,
+  "pass@1": 0.58953125,
+  "pass@2": 0.6872883064516124,
+  "pass@4": 0.7590118186874303,
+  "pass@8": 0.8115388047498171,
+  "pass@16": 0.8452515138698837,
+  "pass@32": 0.865,
+  "solved_at_least_once": 173,
+  "solved_every_time": 42,
+  "grpo_mixed_group_share_g8": 0.48891162735423,
+  "diversity": {
+    "mean_unique_program_ratio": 0.9047,
+    "mean_chars_passed": 554.3,
+    "mean_chars_failed": 735.3
+  },
+  "passk_by_difficulty": {
+    "easy": {
+      "n": 134,
+      "pass@1": 0.6203358208955224,
+      "pass@2": 0.7146726047183436,
+      "pass@4": 0.7804235219896067,
+      "pass@8": 0.8294982078853046,
+      "pass@16": 0.8632188599846442,
+      "pass@32": 0.8880597014925373
+    },
+    "hard": {
+      "n": 27,
+      "pass@1": 0.41898148148148145,
+      "pass@2": 0.5176971326164874,
+      "pass@4": 0.620782350760104,
+      "pass@8": 0.7094303684477952,
+      "pass@16": 0.7616467950811531,
+      "pass@32": 0.7777777777777778
+    },
+    "medium": {
+      "n": 39,
+      "pass@1": 0.6017628205128205,
+      "pass@2": 0.7106079404466501,
+      "pass@4": 0.7811407261629729,
+      "pass@8": 0.8205225934677463,
+      "pass@16": 0.8413977453549547,
+      "pass@32": 0.8461538461538461
+    }
+  },
+  "verdicts": {
+    "passed": 3773,
+    "wrong answer": 2236,
+    "runtime error": 293,
+    "syntax error": 68,
+    "timeout": 30
+  }
+}

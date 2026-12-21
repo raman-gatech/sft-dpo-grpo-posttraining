@@ -1,0 +1,27 @@
+{
+  "model": "/tmp/w1-ood_e4b_math-7841060/cur_model",
+  "data": "kodcode",
+  "n": 250,
+  "accuracy": 0.452,
+  "verdicts": {
+    "passed": 113,
+    "wrong answer": 86,
+    "runtime error": 39,
+    "syntax error": 9,
+    "timeout": 3
+  },
+  "accuracy_by_difficulty": {
+    "easy": {
+      "n": 169,
+      "accuracy": 0.4970414201183432
+    },
+    "hard": {
+      "n": 35,
+      "accuracy": 0.42857142857142855
+    },
+    "medium": {
+      "n": 46,
+      "accuracy": 0.30434782608695654
+    }
+  }
+}
